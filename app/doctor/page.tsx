@@ -4,7 +4,8 @@ import Footer from '@/components/Footer';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getSiteContent, DEFAULT_DOCTORS } from '@/lib/cms';
+import { getSiteContent } from '@/lib/cms';
+import { DEFAULT_DOCTORS } from '@/lib/types';
 import { Metadata } from 'next';
 import { Calendar, CheckCircle2, ShieldCheck, HeartPulse, Award } from 'lucide-react';
 
