@@ -4,7 +4,29 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-export default function Hero() {
+interface HeroProps {
+  content?: {
+    heroSubtitle?: string;
+    heroHeadline?: string;
+    heroHeadlineHighlight?: string;
+    heroDescription?: string;
+    heroPrimaryCtaText?: string;
+    heroSecondaryCtaText?: string;
+    heroLogoUrl?: string;
+  };
+}
+
+export default function Hero({ content }: HeroProps) {
+  const subtitle = content?.heroSubtitle || 'Homeopathy · Bodeli, Gujarat';
+  const headline = content?.heroHeadline || 'Care · Cure · Compassion,';
+  const highlight = content?.heroHeadlineHighlight || 'now a tap away';
+  const description =
+    content?.heroDescription ||
+    'Consult our homeopathy doctor the way that suits you — video call, phone call, a clinic visit, or simple message assistance. Pay securely online and get every update on WhatsApp.';
+  const primaryCta = content?.heroPrimaryCtaText || 'Book an appointment';
+  const secondaryCta = content?.heroSecondaryCtaText || 'WhatsApp us';
+  const logoUrl = content?.heroLogoUrl || '/assets/logo.png';
+
   return (
     <section
       id="top"
@@ -21,14 +43,15 @@ export default function Hero() {
       <div>
         <div
           style={{
-            fontSize: '12.5px',
-            letterSpacing: '0.28em',
+            fontFamily: 'var(--font-cormorant), serif',
+            fontStyle: 'italic',
+            fontSize: '18px',
             color: '#7a5b28',
-            textTransform: 'uppercase',
             fontWeight: 600,
+            letterSpacing: '0.04em',
           }}
         >
-          Homeopathy · Bodeli, Gujarat
+          {subtitle}
         </div>
 
         <h1
@@ -41,7 +64,17 @@ export default function Hero() {
             margin: '14px 0 18px',
           }}
         >
-          Care · Cure · Compassion, now a tap away
+          {headline}{' '}
+          <span
+            style={{
+              fontFamily: 'var(--font-cormorant), serif',
+              fontStyle: 'italic',
+              fontWeight: 500,
+              color: '#2e7d3a',
+            }}
+          >
+            {highlight}
+          </span>
         </h1>
 
         <p
@@ -53,9 +86,7 @@ export default function Hero() {
             maxWidth: '560px',
           }}
         >
-          Consult our homeopathy doctor the way that suits you — video call, phone call, a
-          clinic visit, or simple message assistance. Pay securely online and get every update
-          on WhatsApp.
+          {description}
         </p>
 
         <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
@@ -74,7 +105,7 @@ export default function Hero() {
             onMouseOver={(e) => (e.currentTarget.style.background = '#175427')}
             onMouseOut={(e) => (e.currentTarget.style.background = '#1e5c30')}
           >
-            Book an appointment
+            {primaryCta}
           </Link>
 
           <a
@@ -105,7 +136,7 @@ export default function Hero() {
                 display: 'inline-block',
               }}
             />
-            WhatsApp us
+            {secondaryCta}
           </a>
         </div>
 
@@ -167,7 +198,7 @@ export default function Hero() {
           }}
         >
           <Image
-            src="/assets/logo.png"
+            src={logoUrl}
             alt="OM Clinic — Care Cure Compassion — Homeopathy"
             width={340}
             height={340}

@@ -3,7 +3,31 @@
 import React from 'react';
 import Image from 'next/image';
 
-export default function DoctorSection() {
+interface DoctorProps {
+  content?: {
+    doctorTitle?: string;
+    doctorName?: string;
+    doctorDegree?: string;
+    doctorBio?: string;
+    doctorPhotoUrl?: string;
+    doctorSpecialties?: string[];
+  };
+}
+
+export default function DoctorSection({ content }: DoctorProps) {
+  const title = content?.doctorTitle || 'Your doctor';
+  const name = content?.doctorName || 'Dr. [Name]';
+  const degree = content?.doctorDegree || 'BHMS';
+  const bio =
+    content?.doctorBio ||
+    'Experienced homeopathy physician practicing in Bodeli, offering constitutional treatment for chronic conditions, skin allergies, respiratory concerns, women’s and child care. Every treatment is tailored to the individual’s unique physical and emotional health.';
+  const photoUrl = content?.doctorPhotoUrl || '/assets/logo.png';
+  const specialties = content?.doctorSpecialties || [
+    'Chronic conditions',
+    'Skin & allergy',
+    'Child care',
+  ];
+
   return (
     <section
       id="doctor"
@@ -53,14 +77,15 @@ export default function DoctorSection() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginBottom: '20px',
+                overflow: 'hidden',
               }}
             >
               <Image
-                src="/assets/logo.png"
+                src={photoUrl}
                 alt="OM Clinic Doctor"
-                width={90}
-                height={90}
-                style={{ borderRadius: '50%' }}
+                width={140}
+                height={140}
+                style={{ objectFit: 'cover' }}
               />
             </div>
             <div
@@ -79,10 +104,10 @@ export default function DoctorSection() {
                 fontSize: '13px',
                 color: '#7a5b28',
                 letterSpacing: '0.15em',
-                fontWeight: 500,
+                fontWeight: 600,
               }}
             >
-              HOMEOPATHY SPECIALIST
+              {degree}
             </div>
           </div>
         </div>
@@ -94,10 +119,10 @@ export default function DoctorSection() {
               letterSpacing: '0.28em',
               color: '#7a5b28',
               textTransform: 'uppercase',
-              fontWeight: 500,
+              fontWeight: 600,
             }}
           >
-            Your doctor
+            {title}
           </div>
 
           <h2
@@ -109,7 +134,7 @@ export default function DoctorSection() {
               margin: '12px 0 14px',
             }}
           >
-            Dr. [Name], BHMS
+            {name}, {degree}
           </h2>
 
           <p
@@ -121,9 +146,7 @@ export default function DoctorSection() {
               maxWidth: '520px',
             }}
           >
-            Experienced homeopathy physician practicing in Bodeli, offering constitutional treatment
-            for chronic conditions, skin allergies, respiratory concerns, women&apos;s and child care.
-            Every treatment is tailored to the individual&apos;s unique physical and emotional health.
+            {bio}
           </p>
 
           <div
@@ -136,33 +159,19 @@ export default function DoctorSection() {
               fontWeight: 500,
             }}
           >
-            <span
-              style={{
-                background: '#eef4ea',
-                padding: '9px 16px',
-                borderRadius: '999px',
-              }}
-            >
-              Chronic conditions
-            </span>
-            <span
-              style={{
-                background: '#eef4ea',
-                padding: '9px 16px',
-                borderRadius: '999px',
-              }}
-            >
-              Skin &amp; allergy
-            </span>
-            <span
-              style={{
-                background: '#eef4ea',
-                padding: '9px 16px',
-                borderRadius: '999px',
-              }}
-            >
-              Child care
-            </span>
+            {specialties.map((spec, i) => (
+              <span
+                key={i}
+                style={{
+                  background: '#eef4ea',
+                  padding: '9px 16px',
+                  borderRadius: '999px',
+                  fontWeight: 600,
+                }}
+              >
+                {spec}
+              </span>
+            ))}
           </div>
         </div>
       </div>

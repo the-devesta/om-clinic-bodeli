@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import {
   Users,
   Calendar,
-  CheckCircle2,
   Clock,
   DollarSign,
   Search,
@@ -16,13 +15,24 @@ import {
   Trash2,
   X,
   RefreshCw,
+  FileText,
+  Layout,
+  Upload,
+  Save,
+  CheckCircle2,
+  ExternalLink,
+  Edit,
 } from 'lucide-react';
 import { Appointment } from '@/lib/db';
+import { SiteContent, CustomPage } from '@/lib/cms';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const [activeTab, setActiveTab] = useState<'appointments' | 'cms' | 'pages' | 'media'>('appointments');
+
+  // Appointments state
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadingAppts, setLoadingAppts] = useState(true);
   const [filterStatus, setFilterStatus] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -39,8 +49,29 @@ export default function AdminDashboardPage() {
     note: '',
   });
 
+  // Site Content CMS state
+  const [siteContent, setSiteContent] = useState<Partial<SiteContent>>({});
+  const [savingCms, setSavingCms] = useState(false);
+  const [cmsSaveSuccess, setCmsSaveSuccess] = useState(false);
+
+  // Custom Pages state
+  const [customPages, setCustomPages] = useState<CustomPage[]>([]);
+  const [showPageModal, setShowPageModal] = useState(false);
+  const [pageForm, setPageForm] = useState({
+    slug: '',
+    title: '',
+    metaDescription: '',
+    content: '',
+    published: true,
+  });
+
+  // Media / File Upload state
+  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  // Fetch Appointments
   const fetchAppointments = async () => {
-    setLoading(true);
+    setLoadingAppts(true);
     try {
       const res = await fetch(`/api/appointments?status=${filterStatus}&query=${encodeURIComponent(searchQuery)}`);
       const data = await res.json();
@@ -50,12 +81,40 @@ export default function AdminDashboardPage() {
     } catch (e) {
       console.error('Error fetching appointments:', e);
     } finally {
-      setLoading(false);
+      setLoadingAppts(false);
+    }
+  };
+
+  // Fetch Site Content
+  const fetchSiteContent = async () => {
+    try {
+      const res = await fetch('/api/cms/content');
+      const data = await res.json();
+      if (data.success) {
+        setSiteContent(data.content);
+      }
+    } catch (e) {
+      console.error('Error fetching site content:', e);
+    }
+  };
+
+  // Fetch Custom Pages
+  const fetchCustomPages = async () => {
+    try {
+      const res = await fetch('/api/cms/pages');
+      const data = await res.json();
+      if (data.success) {
+        setCustomPages(data.pages);
+      }
+    } catch (e) {
+      console.error('Error fetching custom pages:', e);
     }
   };
 
   useEffect(() => {
     fetchAppointments();
+    fetchSiteContent();
+    fetchCustomPages();
   }, [filterStatus, searchQuery]);
 
   const handleLogout = async () => {
@@ -82,7 +141,7 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleDelete = async (bookingId: string) => {
+  const handleDeleteAppt = async (bookingId: string) => {
     if (!confirm(`Are you sure you want to delete booking ${bookingId}?`)) return;
     try {
       await fetch(`/api/appointments?bookingId=${bookingId}`, { method: 'DELETE' });
@@ -140,6 +199,88 @@ export default function AdminDashboardPage() {
     }
   };
 
+  // Save Site Content CMS
+  const handleSaveCmsContent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingCms(true);
+    setCmsSaveSuccess(false);
+
+    try {
+      const res = await fetch('/api/cms/content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(siteContent),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSiteContent(data.content);
+        setCmsSaveSuccess(true);
+        setTimeout(() => setCmsSaveSuccess(false), 3000);
+      }
+    } catch (e) {
+      console.error('Error saving CMS content:', e);
+    } finally {
+      setSavingCms(false);
+    }
+  };
+
+  // Save Custom Page
+  const handleSavePage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pageForm.title || !pageForm.slug) return;
+
+    try {
+      const res = await fetch('/api/cms/pages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pageForm),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setShowPageModal(false);
+        setPageForm({ slug: '', title: '', metaDescription: '', content: '', published: true });
+        fetchCustomPages();
+      }
+    } catch (e) {
+      console.error('Error saving custom page:', e);
+    }
+  };
+
+  const handleDeletePage = async (slug: string) => {
+    if (!confirm(`Delete dynamic page /p/${slug}?`)) return;
+    try {
+      await fetch(`/api/cms/pages?slug=${encodeURIComponent(slug)}`, { method: 'DELETE' });
+      fetchCustomPages();
+    } catch (e) {
+      console.error('Error deleting page:', e);
+    }
+  };
+
+  // Handle File Upload
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.success) {
+        setUploadedUrl(data.url);
+      }
+    } catch (err) {
+      console.error('Upload error:', err);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   // Metric Stats Calculation
   const totalCount = appointments.length;
   const todayCount = appointments.filter((a) => a.when.includes('Today')).length;
@@ -155,7 +296,7 @@ export default function AdminDashboardPage() {
         color: '#22302a',
       }}
     >
-      {/* Admin Top Navigation Bar */}
+      {/* Admin Top Header */}
       <header
         style={{
           background: '#12301c',
@@ -193,10 +334,10 @@ export default function AdminDashboardPage() {
                   letterSpacing: '0.04em',
                 }}
               >
-                OM CLINIC ADMIN
+                OM CLINIC ADMIN PORTAL
               </div>
               <div style={{ fontSize: '11px', color: '#9db3a4', letterSpacing: '0.15em' }}>
-                APPOINTMENT CONTROL PANEL
+                FULL DYNAMIC CMS &amp; APPOINTMENTS MANAGER
               </div>
             </div>
           </div>
@@ -226,302 +367,881 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
-      <main style={{ maxWidth: '1280px', margin: '30px auto', padding: '0 20px' }}>
-        {/* Metric Cards Row */}
+      <main style={{ maxWidth: '1280px', margin: '24px auto', padding: '0 20px' }}>
+        {/* Navigation Tabs Bar */}
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '18px',
-            marginBottom: '30px',
+            display: 'flex',
+            gap: '10px',
+            marginBottom: '24px',
+            background: '#ffffff',
+            padding: '8px',
+            borderRadius: '16px',
+            border: '1px solid #e9e7dc',
+            flexWrap: 'wrap',
           }}
         >
-          <div style={{ background: '#ffffff', border: '1px solid #e9e7dc', borderRadius: '16px', padding: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6d7268' }}>
-              <span style={{ fontSize: '13.5px', fontWeight: 500 }}>Total Bookings</span>
-              <Users size={20} color="#1e5c30" />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: 700, color: '#175427', marginTop: '8px' }}>
-              {totalCount}
-            </div>
-          </div>
+          <button
+            onClick={() => setActiveTab('appointments')}
+            style={{
+              background: activeTab === 'appointments' ? '#1e5c30' : 'transparent',
+              color: activeTab === 'appointments' ? '#ffffff' : '#4b5850',
+              border: 'none',
+              borderRadius: '12px',
+              padding: '10px 20px',
+              fontWeight: 600,
+              fontSize: '14.5px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            <Calendar size={18} />
+            Appointments Manager
+          </button>
 
-          <div style={{ background: '#ffffff', border: '1px solid #e9e7dc', borderRadius: '16px', padding: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6d7268' }}>
-              <span style={{ fontSize: '13.5px', fontWeight: 500 }}>Today&apos;s Appointments</span>
-              <Calendar size={20} color="#1e5c30" />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: 700, color: '#175427', marginTop: '8px' }}>
-              {todayCount}
-            </div>
-          </div>
+          <button
+            onClick={() => setActiveTab('cms')}
+            style={{
+              background: activeTab === 'cms' ? '#1e5c30' : 'transparent',
+              color: activeTab === 'cms' ? '#ffffff' : '#4b5850',
+              border: 'none',
+              borderRadius: '12px',
+              padding: '10px 20px',
+              fontWeight: 600,
+              fontSize: '14.5px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            <Layout size={18} />
+            Website Content CMS
+          </button>
 
-          <div style={{ background: '#ffffff', border: '1px solid #e9e7dc', borderRadius: '16px', padding: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6d7268' }}>
-              <span style={{ fontSize: '13.5px', fontWeight: 500 }}>Pending Consultations</span>
-              <Clock size={20} color="#7a5b28" />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: 700, color: '#7a5b28', marginTop: '8px' }}>
-              {pendingCount}
-            </div>
-          </div>
+          <button
+            onClick={() => setActiveTab('pages')}
+            style={{
+              background: activeTab === 'pages' ? '#1e5c30' : 'transparent',
+              color: activeTab === 'pages' ? '#ffffff' : '#4b5850',
+              border: 'none',
+              borderRadius: '12px',
+              padding: '10px 20px',
+              fontWeight: 600,
+              fontSize: '14.5px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            <FileText size={18} />
+            Dynamic Custom Pages
+          </button>
 
-          <div style={{ background: '#ffffff', border: '1px solid #e9e7dc', borderRadius: '16px', padding: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6d7268' }}>
-              <span style={{ fontSize: '13.5px', fontWeight: 500 }}>Estimated Revenue</span>
-              <DollarSign size={20} color="#1e5c30" />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: 700, color: '#175427', marginTop: '8px' }}>
-              ₹{totalRevenue}
-            </div>
-          </div>
+          <button
+            onClick={() => setActiveTab('media')}
+            style={{
+              background: activeTab === 'media' ? '#1e5c30' : 'transparent',
+              color: activeTab === 'media' ? '#ffffff' : '#4b5850',
+              border: 'none',
+              borderRadius: '12px',
+              padding: '10px 20px',
+              fontWeight: 600,
+              fontSize: '14.5px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            <Upload size={18} />
+            Media &amp; Firebase Storage
+          </button>
         </div>
 
-        {/* Controls Bar (Filter + Search + Add) */}
-        <div
-          style={{
-            background: '#ffffff',
-            border: '1px solid #e9e7dc',
-            borderRadius: '16px',
-            padding: '18px 20px',
-            marginBottom: '20px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '14px',
-          }}
-        >
-          {/* Status Tabs */}
-          <div style={{ display: 'flex', gap: '8px' }}>
-            {['All', 'Confirmed', 'Completed', 'Cancelled'].map((tab) => {
-              const active = filterStatus === tab;
-              return (
+        {/* TAB 1: APPOINTMENTS MANAGER */}
+        {activeTab === 'appointments' && (
+          <div>
+            {/* Metric Cards Row */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                gap: '18px',
+                marginBottom: '24px',
+              }}
+            >
+              <div style={{ background: '#ffffff', border: '1px solid #e9e7dc', borderRadius: '16px', padding: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6d7268' }}>
+                  <span style={{ fontSize: '13.5px', fontWeight: 500 }}>Total Bookings</span>
+                  <Users size={20} color="#1e5c30" />
+                </div>
+                <div style={{ fontSize: '28px', fontWeight: 700, color: '#175427', marginTop: '8px' }}>
+                  {totalCount}
+                </div>
+              </div>
+
+              <div style={{ background: '#ffffff', border: '1px solid #e9e7dc', borderRadius: '16px', padding: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6d7268' }}>
+                  <span style={{ fontSize: '13.5px', fontWeight: 500 }}>Today&apos;s Appointments</span>
+                  <Calendar size={20} color="#1e5c30" />
+                </div>
+                <div style={{ fontSize: '28px', fontWeight: 700, color: '#175427', marginTop: '8px' }}>
+                  {todayCount}
+                </div>
+              </div>
+
+              <div style={{ background: '#ffffff', border: '1px solid #e9e7dc', borderRadius: '16px', padding: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6d7268' }}>
+                  <span style={{ fontSize: '13.5px', fontWeight: 500 }}>Pending Consultations</span>
+                  <Clock size={20} color="#7a5b28" />
+                </div>
+                <div style={{ fontSize: '28px', fontWeight: 700, color: '#7a5b28', marginTop: '8px' }}>
+                  {pendingCount}
+                </div>
+              </div>
+
+              <div style={{ background: '#ffffff', border: '1px solid #e9e7dc', borderRadius: '16px', padding: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6d7268' }}>
+                  <span style={{ fontSize: '13.5px', fontWeight: 500 }}>Estimated Revenue</span>
+                  <DollarSign size={20} color="#1e5c30" />
+                </div>
+                <div style={{ fontSize: '28px', fontWeight: 700, color: '#175427', marginTop: '8px' }}>
+                  ₹{totalRevenue}
+                </div>
+              </div>
+            </div>
+
+            {/* Controls Bar */}
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #e9e7dc',
+                borderRadius: '16px',
+                padding: '18px 20px',
+                marginBottom: '20px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '14px',
+              }}
+            >
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {['All', 'Confirmed', 'Completed', 'Cancelled'].map((tab) => {
+                  const active = filterStatus === tab;
+                  return (
+                    <button
+                      key={tab}
+                      onClick={() => setFilterStatus(tab)}
+                      style={{
+                        background: active ? '#1e5c30' : '#f6f5ef',
+                        color: active ? '#f6f5ef' : '#4b5850',
+                        border: `1px solid ${active ? '#1e5c30' : '#e4e2d6'}`,
+                        padding: '8px 16px',
+                        borderRadius: '999px',
+                        fontSize: '13.5px',
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {tab}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <div style={{ position: 'relative', width: '240px' }}>
+                  <input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search patient, phone..."
+                    style={{
+                      width: '100%',
+                      border: '1.5px solid #d9d6c8',
+                      borderRadius: '10px',
+                      padding: '9px 12px 9px 34px',
+                      fontSize: '14px',
+                      background: '#fbfaf6',
+                    }}
+                  />
+                  <Search
+                    size={16}
+                    color="#6d7268"
+                    style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }}
+                  />
+                </div>
+
                 <button
-                  key={tab}
-                  onClick={() => setFilterStatus(tab)}
+                  onClick={fetchAppointments}
                   style={{
-                    background: active ? '#1e5c30' : '#f6f5ef',
-                    color: active ? '#f6f5ef' : '#4b5850',
-                    border: `1px solid ${active ? '#1e5c30' : '#e4e2d6'}`,
-                    padding: '8px 16px',
-                    borderRadius: '999px',
-                    fontSize: '13.5px',
-                    fontWeight: 500,
+                    background: '#fbfaf6',
+                    border: '1px solid #d9d6c8',
+                    color: '#4b5850',
+                    padding: '9px 14px',
+                    borderRadius: '10px',
                     cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '14px',
                   }}
                 >
-                  {tab}
+                  <RefreshCw size={15} />
+                  Refresh
                 </button>
-              );
-            })}
-          </div>
 
-          {/* Search & Actions */}
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ position: 'relative', width: '240px' }}>
-              <input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search patient, phone..."
-                style={{
-                  width: '100%',
-                  border: '1.5px solid #d9d6c8',
-                  borderRadius: '10px',
-                  padding: '9px 12px 9px 34px',
-                  fontSize: '14px',
-                  background: '#fbfaf6',
-                }}
-              />
-              <Search
-                size={16}
-                color="#6d7268"
-                style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }}
-              />
+                <button
+                  onClick={() => setShowAddModal(true)}
+                  style={{
+                    background: '#1e5c30',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '9px 18px',
+                    borderRadius: '10px',
+                    fontWeight: 500,
+                    fontSize: '14px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <Plus size={16} />
+                  Add Walk-in Booking
+                </button>
+              </div>
             </div>
 
-            <button
-              onClick={fetchAppointments}
+            {/* Appointments Table */}
+            <div
               style={{
-                background: '#fbfaf6',
-                border: '1px solid #d9d6c8',
-                color: '#4b5850',
-                padding: '9px 14px',
-                borderRadius: '10px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '14px',
+                background: '#ffffff',
+                border: '1px solid #e9e7dc',
+                borderRadius: '16px',
+                overflow: 'hidden',
+                boxShadow: '0 4px 14px rgba(23,84,39,0.04)',
               }}
             >
-              <RefreshCw size={15} />
-              Refresh
-            </button>
-
-            <button
-              onClick={() => setShowAddModal(true)}
-              style={{
-                background: '#1e5c30',
-                color: '#ffffff',
-                border: 'none',
-                padding: '9px 18px',
-                borderRadius: '10px',
-                fontWeight: 500,
-                fontSize: '14px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <Plus size={16} />
-              Add Walk-in Booking
-            </button>
-          </div>
-        </div>
-
-        {/* Appointments Table */}
-        <div
-          style={{
-            background: '#ffffff',
-            border: '1px solid #e9e7dc',
-            borderRadius: '16px',
-            overflow: 'hidden',
-            boxShadow: '0 4px 14px rgba(23,84,39,0.04)',
-          }}
-        >
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-              <thead>
-                <tr style={{ background: '#fbfaf6', borderBottom: '1px solid #e4e2d6', color: '#6d7268', fontSize: '13px' }}>
-                  <th style={{ padding: '14px 18px' }}>Booking ID</th>
-                  <th style={{ padding: '14px 18px' }}>Patient</th>
-                  <th style={{ padding: '14px 18px' }}>Phone / WhatsApp</th>
-                  <th style={{ padding: '14px 18px' }}>Mode</th>
-                  <th style={{ padding: '14px 18px' }}>Scheduled Time</th>
-                  <th style={{ padding: '14px 18px' }}>Fee / Payment</th>
-                  <th style={{ padding: '14px 18px' }}>Status</th>
-                  <th style={{ padding: '14px 18px', textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={8} style={{ padding: '30px', textAlign: 'center', color: '#6d7268' }}>
-                      Loading appointments...
-                    </td>
-                  </tr>
-                ) : appointments.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} style={{ padding: '30px', textAlign: 'center', color: '#6d7268' }}>
-                      No appointments found matching your search.
-                    </td>
-                  </tr>
-                ) : (
-                  appointments.map((app) => {
-                    const statusColors: Record<string, { bg: string; fg: string }> = {
-                      Confirmed: { bg: '#eef4ea', fg: '#1e5c30' },
-                      Completed: { bg: '#eef2ff', fg: '#3730a3' },
-                      Cancelled: { bg: '#fdf2f2', fg: '#9b1c1c' },
-                    };
-                    const badge = statusColors[app.status] || statusColors.Confirmed;
-
-                    return (
-                      <tr key={app.bookingId} style={{ borderBottom: '1px solid #e9e7dc' }}>
-                        <td style={{ padding: '14px 18px', fontWeight: 600, color: '#175427' }}>
-                          {app.bookingId}
-                        </td>
-                        <td style={{ padding: '14px 18px' }}>
-                          <div style={{ fontWeight: 600, color: '#22302a' }}>{app.patientName}</div>
-                          {app.age && <div style={{ fontSize: '12.5px', color: '#6d7268' }}>Age: {app.age}</div>}
-                        </td>
-                        <td style={{ padding: '14px 18px', fontWeight: 500, color: '#4b5850' }}>
-                          {app.phone}
-                        </td>
-                        <td style={{ padding: '14px 18px', color: '#4b5850' }}>
-                          {app.typeTitle || app.type}
-                        </td>
-                        <td style={{ padding: '14px 18px', color: '#4b5850' }}>{app.when}</td>
-                        <td style={{ padding: '14px 18px' }}>
-                          <div style={{ fontWeight: 600, color: '#22302a' }}>₹{app.fee}</div>
-                          <div style={{ fontSize: '12px', color: '#6d7268', textTransform: 'capitalize' }}>
-                            {app.payMode === 'online' ? 'Razorpay Online' : 'Pay at Clinic'}
-                          </div>
-                        </td>
-                        <td style={{ padding: '14px 18px' }}>
-                          <select
-                            value={app.status}
-                            onChange={(e) =>
-                              handleStatusChange(
-                                app.bookingId,
-                                e.target.value as 'Confirmed' | 'Completed' | 'Cancelled'
-                              )
-                            }
-                            style={{
-                              background: badge.bg,
-                              color: badge.fg,
-                              border: `1px solid ${badge.fg}40`,
-                              padding: '5px 10px',
-                              borderRadius: '8px',
-                              fontWeight: 600,
-                              fontSize: '12.5px',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <option value="Confirmed">Confirmed</option>
-                            <option value="Completed">Completed</option>
-                            <option value="Cancelled">Cancelled</option>
-                          </select>
-                        </td>
-                        <td style={{ padding: '14px 18px', textAlign: 'right' }}>
-                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                            <a
-                              href={`https://wa.me/91${app.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                                `Hello ${app.patientName}, your appointment ${app.bookingId} at OM Clinic Bodeli is scheduled for ${app.when}.`
-                              )}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title="Send WhatsApp Reminder"
-                              style={{
-                                background: '#25a04a',
-                                color: '#ffffff',
-                                border: 'none',
-                                padding: '6px 10px',
-                                borderRadius: '6px',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                fontSize: '12.5px',
-                              }}
-                            >
-                              <MessageSquare size={14} />
-                            </a>
-                            <button
-                              onClick={() => handleDelete(app.bookingId)}
-                              title="Delete Booking"
-                              style={{
-                                background: '#fdf2f2',
-                                color: '#9b1c1c',
-                                border: '1px solid #f8b4b4',
-                                padding: '6px 8px',
-                                borderRadius: '6px',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
+                  <thead>
+                    <tr style={{ background: '#fbfaf6', borderBottom: '1px solid #e4e2d6', color: '#6d7268', fontSize: '13px' }}>
+                      <th style={{ padding: '14px 18px' }}>Booking ID</th>
+                      <th style={{ padding: '14px 18px' }}>Patient</th>
+                      <th style={{ padding: '14px 18px' }}>Phone / WhatsApp</th>
+                      <th style={{ padding: '14px 18px' }}>Mode</th>
+                      <th style={{ padding: '14px 18px' }}>Scheduled Time</th>
+                      <th style={{ padding: '14px 18px' }}>Fee / Payment</th>
+                      <th style={{ padding: '14px 18px' }}>Status</th>
+                      <th style={{ padding: '14px 18px', textAlign: 'right' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loadingAppts ? (
+                      <tr>
+                        <td colSpan={8} style={{ padding: '30px', textAlign: 'center', color: '#6d7268' }}>
+                          Loading appointments...
                         </td>
                       </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+                    ) : appointments.length === 0 ? (
+                      <tr>
+                        <td colSpan={8} style={{ padding: '30px', textAlign: 'center', color: '#6d7268' }}>
+                          No appointments found matching your search.
+                        </td>
+                      </tr>
+                    ) : (
+                      appointments.map((app) => {
+                        const statusColors: Record<string, { bg: string; fg: string }> = {
+                          Confirmed: { bg: '#eef4ea', fg: '#1e5c30' },
+                          Completed: { bg: '#eef2ff', fg: '#3730a3' },
+                          Cancelled: { bg: '#fdf2f2', fg: '#9b1c1c' },
+                        };
+                        const badge = statusColors[app.status] || statusColors.Confirmed;
+
+                        return (
+                          <tr key={app.bookingId} style={{ borderBottom: '1px solid #e9e7dc' }}>
+                            <td style={{ padding: '14px 18px', fontWeight: 600, color: '#175427' }}>
+                              {app.bookingId}
+                            </td>
+                            <td style={{ padding: '14px 18px' }}>
+                              <div style={{ fontWeight: 600, color: '#22302a' }}>{app.patientName}</div>
+                              {app.age && <div style={{ fontSize: '12.5px', color: '#6d7268' }}>Age: {app.age}</div>}
+                            </td>
+                            <td style={{ padding: '14px 18px', fontWeight: 500, color: '#4b5850' }}>
+                              {app.phone}
+                            </td>
+                            <td style={{ padding: '14px 18px', color: '#4b5850' }}>
+                              {app.typeTitle || app.type}
+                            </td>
+                            <td style={{ padding: '14px 18px', color: '#4b5850' }}>{app.when}</td>
+                            <td style={{ padding: '14px 18px' }}>
+                              <div style={{ fontWeight: 600, color: '#22302a' }}>₹{app.fee}</div>
+                              <div style={{ fontSize: '12px', color: '#6d7268', textTransform: 'capitalize' }}>
+                                {app.payMode === 'online' ? 'Razorpay Online' : 'Pay at Clinic'}
+                              </div>
+                            </td>
+                            <td style={{ padding: '14px 18px' }}>
+                              <select
+                                value={app.status}
+                                onChange={(e) =>
+                                  handleStatusChange(
+                                    app.bookingId,
+                                    e.target.value as 'Confirmed' | 'Completed' | 'Cancelled'
+                                  )
+                                }
+                                style={{
+                                  background: badge.bg,
+                                  color: badge.fg,
+                                  border: `1px solid ${badge.fg}40`,
+                                  padding: '5px 10px',
+                                  borderRadius: '8px',
+                                  fontWeight: 600,
+                                  fontSize: '12.5px',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <option value="Confirmed">Confirmed</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                              </select>
+                            </td>
+                            <td style={{ padding: '14px 18px', textAlign: 'right' }}>
+                              <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                                <a
+                                  href={`https://wa.me/91${app.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
+                                    `Hello ${app.patientName}, your appointment ${app.bookingId} at OM Clinic Bodeli is scheduled for ${app.when}.`
+                                  )}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="Send WhatsApp Reminder"
+                                  style={{
+                                    background: '#25a04a',
+                                    color: '#ffffff',
+                                    border: 'none',
+                                    padding: '6px 10px',
+                                    borderRadius: '6px',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    fontSize: '12.5px',
+                                  }}
+                                >
+                                  <MessageSquare size={14} />
+                                </a>
+                                <button
+                                  onClick={() => handleDeleteAppt(app.bookingId)}
+                                  title="Delete Booking"
+                                  style={{
+                                    background: '#fdf2f2',
+                                    color: '#9b1c1c',
+                                    border: '1px solid #f8b4b4',
+                                    padding: '6px 8px',
+                                    borderRadius: '6px',
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: WEBSITE CONTENT CMS */}
+        {activeTab === 'cms' && (
+          <div
+            style={{
+              background: '#ffffff',
+              border: '1px solid #e9e7dc',
+              borderRadius: '20px',
+              padding: '32px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <div>
+                <h2 style={{ fontFamily: 'var(--font-cinzel), serif', fontWeight: 700, fontSize: '22px', color: '#175427', margin: 0 }}>
+                  Website Content CMS Editor
+                </h2>
+                <p style={{ fontSize: '14px', color: '#6d7268', margin: '4px 0 0' }}>
+                  Edit landing page sections, hero text, doctor bio, FAQs, and clinic details dynamically.
+                </p>
+              </div>
+
+              {cmsSaveSuccess && (
+                <div style={{ background: '#eef4ea', color: '#1e5c30', padding: '8px 16px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <CheckCircle2 size={16} /> Saved Successfully!
+                </div>
+              )}
+            </div>
+
+            <form onSubmit={handleSaveCmsContent} style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+              {/* HERO SECTION */}
+              <div style={{ border: '1px solid #e9e7dc', borderRadius: '16px', padding: '24px', background: '#fbfaf6' }}>
+                <h3 style={{ fontFamily: 'var(--font-cinzel), serif', fontWeight: 700, fontSize: '18px', color: '#175427', margin: '0 0 16px' }}>
+                  Hero Section
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    Hero Subtitle
+                    <input
+                      value={siteContent.heroSubtitle || ''}
+                      onChange={(e) => setSiteContent({ ...siteContent, heroSubtitle: e.target.value })}
+                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                    />
+                  </label>
+
+                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    Main Headline
+                    <input
+                      value={siteContent.heroHeadline || ''}
+                      onChange={(e) => setSiteContent({ ...siteContent, heroHeadline: e.target.value })}
+                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                    />
+                  </label>
+
+                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    Headline Highlight (Italic)
+                    <input
+                      value={siteContent.heroHeadlineHighlight || ''}
+                      onChange={(e) => setSiteContent({ ...siteContent, heroHeadlineHighlight: e.target.value })}
+                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                    />
+                  </label>
+                </div>
+
+                <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '16px' }}>
+                  Hero Description Paragraph
+                  <textarea
+                    rows={3}
+                    value={siteContent.heroDescription || ''}
+                    onChange={(e) => setSiteContent({ ...siteContent, heroDescription: e.target.value })}
+                    style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                  />
+                </label>
+              </div>
+
+              {/* DOCTOR PROFILE SECTION */}
+              <div style={{ border: '1px solid #e9e7dc', borderRadius: '16px', padding: '24px', background: '#fbfaf6' }}>
+                <h3 style={{ fontFamily: 'var(--font-cinzel), serif', fontWeight: 700, fontSize: '18px', color: '#175427', margin: '0 0 16px' }}>
+                  Doctor Profile Section
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    Doctor Name
+                    <input
+                      value={siteContent.doctorName || ''}
+                      onChange={(e) => setSiteContent({ ...siteContent, doctorName: e.target.value })}
+                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                    />
+                  </label>
+
+                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    Degree &amp; Qualification
+                    <input
+                      value={siteContent.doctorDegree || ''}
+                      onChange={(e) => setSiteContent({ ...siteContent, doctorDegree: e.target.value })}
+                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                    />
+                  </label>
+
+                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    Photo Image URL
+                    <input
+                      value={siteContent.doctorPhotoUrl || ''}
+                      onChange={(e) => setSiteContent({ ...siteContent, doctorPhotoUrl: e.target.value })}
+                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                    />
+                  </label>
+                </div>
+
+                <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '16px' }}>
+                  Doctor Bio
+                  <textarea
+                    rows={4}
+                    value={siteContent.doctorBio || ''}
+                    onChange={(e) => setSiteContent({ ...siteContent, doctorBio: e.target.value })}
+                    style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                  />
+                </label>
+              </div>
+
+              {/* CLINIC VISIT INFO */}
+              <div style={{ border: '1px solid #e9e7dc', borderRadius: '16px', padding: '24px', background: '#fbfaf6' }}>
+                <h3 style={{ fontFamily: 'var(--font-cinzel), serif', fontWeight: 700, fontSize: '18px', color: '#175427', margin: '0 0 16px' }}>
+                  Clinic Location &amp; Contact Info
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    Clinic Address
+                    <input
+                      value={siteContent.clinicAddress || ''}
+                      onChange={(e) => setSiteContent({ ...siteContent, clinicAddress: e.target.value })}
+                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                    />
+                  </label>
+
+                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    Operating Hours
+                    <input
+                      value={siteContent.clinicTimings || ''}
+                      onChange={(e) => setSiteContent({ ...siteContent, clinicTimings: e.target.value })}
+                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                    />
+                  </label>
+
+                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    Google Maps URL
+                    <input
+                      value={siteContent.googleMapsUrl || ''}
+                      onChange={(e) => setSiteContent({ ...siteContent, googleMapsUrl: e.target.value })}
+                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingCms}
+                style={{
+                  background: '#1e5c30',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '12px',
+                  padding: '16px',
+                  fontWeight: 600,
+                  fontSize: '16px',
+                  cursor: savingCms ? 'not-allowed' : 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  boxShadow: '0 6px 16px rgba(23,84,39,0.25)',
+                }}
+              >
+                <Save size={18} />
+                {savingCms ? 'Saving Changes...' : 'Save All Dynamic CMS Content'}
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* TAB 3: DYNAMIC CUSTOM PAGES */}
+        {activeTab === 'pages' && (
+          <div
+            style={{
+              background: '#ffffff',
+              border: '1px solid #e9e7dc',
+              borderRadius: '20px',
+              padding: '32px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <div>
+                <h2 style={{ fontFamily: 'var(--font-cinzel), serif', fontWeight: 700, fontSize: '22px', color: '#175427', margin: 0 }}>
+                  Dynamic Custom Pages Manager
+                </h2>
+                <p style={{ fontSize: '14px', color: '#6d7268', margin: '4px 0 0' }}>
+                  Create and publish custom pages dynamically (e.g. <code>/p/patient-instructions</code>).
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setPageForm({ slug: '', title: '', metaDescription: '', content: '', published: true });
+                  setShowPageModal(true);
+                }}
+                style={{
+                  background: '#1e5c30',
+                  color: '#ffffff',
+                  border: 'none',
+                  padding: '10px 20px',
+                  borderRadius: '10px',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <Plus size={16} />
+                Create New Page
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gap: '16px' }}>
+              {customPages.map((page) => (
+                <div
+                  key={page.slug}
+                  style={{
+                    background: '#fbfaf6',
+                    border: '1px solid #e9e7dc',
+                    borderRadius: '14px',
+                    padding: '20px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '14px',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '17px', color: '#175427' }}>
+                      {page.title}
+                    </div>
+                    <div style={{ fontSize: '13.5px', color: '#6d7268', marginTop: '2px' }}>
+                      URL: <code>/p/{page.slug}</code> · Updated {new Date(page.updatedAt).toLocaleDateString()}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <a
+                      href={`/p/${page.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        background: '#eef4ea',
+                        color: '#1e5c30',
+                        padding: '8px 14px',
+                        borderRadius: '8px',
+                        fontSize: '13.5px',
+                        fontWeight: 600,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
+                      <ExternalLink size={15} /> View Page
+                    </a>
+                    <button
+                      onClick={() => {
+                        setPageForm({
+                          slug: page.slug,
+                          title: page.title,
+                          metaDescription: page.metaDescription,
+                          content: page.content,
+                          published: page.published,
+                        });
+                        setShowPageModal(true);
+                      }}
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid #d9d6c8',
+                        color: '#4b5850',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        fontSize: '13.5px',
+                      }}
+                    >
+                      <Edit size={15} /> Edit
+                    </button>
+                    <button
+                      onClick={() => handleDeletePage(page.slug)}
+                      style={{
+                        background: '#fdf2f2',
+                        color: '#9b1c1c',
+                        border: '1px solid #f8b4b4',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: MEDIA & FIREBASE UPLOADS */}
+        {activeTab === 'media' && (
+          <div
+            style={{
+              background: '#ffffff',
+              border: '1px solid #e9e7dc',
+              borderRadius: '20px',
+              padding: '32px',
+            }}
+          >
+            <h2 style={{ fontFamily: 'var(--font-cinzel), serif', fontWeight: 700, fontSize: '22px', color: '#175427', margin: '0 0 8px' }}>
+              Media &amp; Firebase Storage Uploader
+            </h2>
+            <p style={{ fontSize: '14px', color: '#6d7268', margin: '0 0 24px' }}>
+              Upload clinic images, doctor photos, or banners to Firebase Storage / server storage and copy public image URLs into your content.
+            </p>
+
+            <div
+              style={{
+                border: '2px dashed #2e7d3a',
+                borderRadius: '16px',
+                padding: '40px',
+                textAlign: 'center',
+                background: '#fbfaf6',
+              }}
+            >
+              <Upload size={40} color="#1e5c30" style={{ margin: '0 auto 12px' }} />
+              <div style={{ fontWeight: 600, fontSize: '16px', color: '#22302a', marginBottom: '8px' }}>
+                Select Image File to Upload
+              </div>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileUpload}
+                style={{ fontSize: '14px' }}
+              />
+              {uploading && <div style={{ marginTop: '12px', color: '#1e5c30', fontWeight: 500 }}>Uploading image...</div>}
+            </div>
+
+            {uploadedUrl && (
+              <div
+                style={{
+                  marginTop: '24px',
+                  background: '#eef4ea',
+                  border: '1px solid #cfe0c8',
+                  borderRadius: '14px',
+                  padding: '20px',
+                }}
+              >
+                <div style={{ fontWeight: 600, color: '#1e5c30', marginBottom: '8px' }}>Image Uploaded Successfully!</div>
+                <div style={{ fontSize: '14px', wordBreak: 'break-all', background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #d9d6c8' }}>
+                  {uploadedUrl}
+                </div>
+                <div style={{ marginTop: '12px' }}>
+                  <img src={uploadedUrl} alt="Uploaded" style={{ maxHeight: '160px', borderRadius: '8px' }} />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* Add / Edit Custom Page Modal */}
+      {showPageModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.5)',
+            zIndex: 60,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            style={{
+              background: '#ffffff',
+              borderRadius: '20px',
+              padding: '28px',
+              maxWidth: '640px',
+              width: '100%',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h3 style={{ fontFamily: 'var(--font-cinzel), serif', fontWeight: 700, fontSize: '20px', color: '#175427', margin: 0 }}>
+                {pageForm.slug ? 'Edit Dynamic Page' : 'Create New Dynamic Page'}
+              </h3>
+              <button onClick={() => setShowPageModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePage} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                Page Title *
+                <input
+                  required
+                  value={pageForm.title}
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    const generatedSlug = title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+                    setPageForm({ ...pageForm, title, slug: pageForm.slug || generatedSlug });
+                  }}
+                  placeholder="e.g. Patient Instructions"
+                  style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                />
+              </label>
+
+              <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                URL Slug * (accessible at /p/slug)
+                <input
+                  required
+                  value={pageForm.slug}
+                  onChange={(e) => setPageForm({ ...pageForm, slug: e.target.value })}
+                  placeholder="e.g. patient-instructions"
+                  style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                />
+              </label>
+
+              <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                Meta Description
+                <input
+                  value={pageForm.metaDescription}
+                  onChange={(e) => setPageForm({ ...pageForm, metaDescription: e.target.value })}
+                  placeholder="Brief description for search engines..."
+                  style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                />
+              </label>
+
+              <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                Page Content
+                <textarea
+                  rows={10}
+                  required
+                  value={pageForm.content}
+                  onChange={(e) => setPageForm({ ...pageForm, content: e.target.value })}
+                  placeholder="Type your page content here..."
+                  style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px', fontFamily: 'monospace' }}
+                />
+              </label>
+
+              <button
+                type="submit"
+                style={{
+                  background: '#1e5c30',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '13px',
+                  fontWeight: 600,
+                  fontSize: '15px',
+                  cursor: 'pointer',
+                  marginTop: '6px',
+                }}
+              >
+                Publish Dynamic Page
+              </button>
+            </form>
           </div>
         </div>
-      </main>
+      )}
 
       {/* Add Walk-in Appointment Modal */}
       {showAddModal && (
