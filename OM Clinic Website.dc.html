@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="./image-slot.js"></script>
+<style>
+  body { margin:0; background:#f6f5ef; }
+  a { color:#1e5c30; text-decoration:none; } a:hover { color:#7a5b28; }
+  * { box-sizing:border-box; }
+  input:focus, textarea:focus { outline:2px solid #2e7d3a33; border-color:#2e7d3a !important; }
+</style>
+</helmet>
+
+<div style="font-family:'Jost',sans-serif; color:#22302a; min-height:100vh;">
+
+  <!-- HEADER -->
+  <header style="position:sticky; top:0; z-index:40; background:rgba(246,245,239,0.94); backdrop-filter:blur(8px); border-bottom:1px solid #e4e2d6;">
+    <div style="max-width:1160px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+      <a href="#top" style="display:flex; align-items:center; gap:10px;">
+        <img src="assets/logo.png" alt="OM Clinic" style="height:56px; width:56px; object-fit:cover; object-position:top; border-radius:10px; border:1px solid #e4e2d6; background:#fff;">
+        <span style="font-family:'Cinzel',serif; font-weight:700; font-size:19px; color:#175427; letter-spacing:0.04em;">OM CLINIC</span>
+      </a>
+      <nav style="display:flex; gap:22px; margin-left:auto; align-items:center; flex-wrap:wrap; font-size:15px; font-weight:500;">
+        <a href="#book">Book</a>
+        <a href="#doctor">Doctor</a>
+        <a href="#visit">Visit us</a>
+        <a href="#book" style="background:#1e5c30; color:#f6f5ef; padding:11px 22px; border-radius:999px; font-weight:500; box-shadow:0 4px 12px rgba(23,84,39,0.25);" style-hover="background:#175427; color:#fff;">Book Appointment</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="top" style="max-width:1160px; margin:0 auto; padding:56px 20px 40px; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:40px; align-items:center;">
+    <div>
+      <div style="font-size:12.5px; letter-spacing:0.28em; color:#7a5b28; text-transform:uppercase; font-weight:500;">Homeopathy · Bodeli, Gujarat</div>
+      <h1 style="font-family:'Cinzel',serif; font-weight:700; font-size:clamp(32px,4.5vw,52px); line-height:1.12; color:#175427; margin:14px 0 18px;">Care · Cure · Compassion, now a tap away</h1>
+      <p style="font-size:17px; line-height:1.65; color:#4b5850; margin:0 0 28px; max-width:520px; text-wrap:pretty;">Consult our homeopathy doctor the way that suits you — video call, phone call, a clinic visit, or simple message assistance. Pay securely online and get every update on WhatsApp.</p>
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="#book" style="background:#1e5c30; color:#f6f5ef; padding:15px 30px; border-radius:999px; font-weight:500; font-size:16.5px; box-shadow:0 6px 16px rgba(23,84,39,0.3);" style-hover="background:#175427;">Book an appointment</a>
+        <a href="https://wa.me/910000000000" style="border:1.5px solid #2e7d3a; color:#1e5c30; padding:15px 26px; border-radius:999px; font-weight:500; font-size:16.5px; display:flex; align-items:center; gap:9px;" style-hover="background:#eef4ea;">
+          <span style="width:9px; height:9px; border-radius:50%; background:#3fae52; display:inline-block;"></span>WhatsApp us
+        </a>
+      </div>
+      <div style="display:flex; gap:26px; flex-wrap:wrap; margin-top:34px; font-size:13.5px; color:#6d7268;">
+        <div style="display:flex; align-items:center; gap:8px;"><span style="width:6px; height:6px; border-radius:50%; background:#2e7d3a;"></span>Secure payments · Razorpay</div>
+        <div style="display:flex; align-items:center; gap:8px;"><span style="width:6px; height:6px; border-radius:50%; background:#2e7d3a;"></span>WhatsApp reminders</div>
+        <div style="display:flex; align-items:center; gap:8px;"><span style="width:6px; height:6px; border-radius:50%; background:#2e7d3a;"></span>AI assistant, 24×7</div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:center;">
+      <div style="background:#ffffff; border-radius:20px; padding:34px 40px; box-shadow:0 16px 40px rgba(23,84,39,0.12); border:1px solid #e9e7dc;">
+        <img src="assets/logo.png" alt="OM Clinic — Care Cure Compassion — Homeopathy" style="width:min(320px,64vw); display:block;">
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section style="max-width:1160px; margin:0 auto; padding:8px 20px 26px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;">
+      <div style="background:#fff; border:1px solid #e9e7dc; border-radius:14px; padding:18px 20px; display:flex; gap:14px; align-items:center;">
+        <span style="width:34px; height:34px; border-radius:50%; background:#eef4ea; color:#1e5c30; display:flex; align-items:center; justify-content:center; font-weight:600; flex-shrink:0;">1</span>
+        <div style="font-size:14.5px; color:#4b5850;"><b style="color:#22302a;">Choose</b> how you want to consult</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e9e7dc; border-radius:14px; padding:18px 20px; display:flex; gap:14px; align-items:center;">
+        <span style="width:34px; height:34px; border-radius:50%; background:#eef4ea; color:#1e5c30; display:flex; align-items:center; justify-content:center; font-weight:600; flex-shrink:0;">2</span>
+        <div style="font-size:14.5px; color:#4b5850;"><b style="color:#22302a;">Pick</b> a day and time slot</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e9e7dc; border-radius:14px; padding:18px 20px; display:flex; gap:14px; align-items:center;">
+        <span style="width:34px; height:34px; border-radius:50%; background:#eef4ea; color:#1e5c30; display:flex; align-items:center; justify-content:center; font-weight:600; flex-shrink:0;">3</span>
+        <div style="font-size:14.5px; color:#4b5850;"><b style="color:#22302a;">Pay securely</b> with UPI or card</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e9e7dc; border-radius:14px; padding:18px 20px; display:flex; gap:14px; align-items:center;">
+        <span style="width:34px; height:34px; border-radius:50%; background:#eef4ea; color:#1e5c30; display:flex; align-items:center; justify-content:center; font-weight:600; flex-shrink:0;">4</span>
+        <div style="font-size:14.5px; color:#4b5850;"><b style="color:#22302a;">Get confirmed</b> on WhatsApp instantly</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section id="book" style="max-width:1160px; margin:0 auto; padding:34px 20px 60px;">
+    <div style="text-align:center; margin-bottom:28px;">
+      <h2 style="font-family:'Cinzel',serif; font-weight:700; font-size:clamp(26px,3vw,34px); color:#175427; margin:0;">Book your appointment</h2>
+      <p style="color:#6d7268; font-size:15.5px; margin:10px 0 0;">Takes less than a minute. No account needed.</p>
+    </div>
+
+    <!-- progress -->
+    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:26px;">
+      <sc-for list="{{ progress }}" as="p" hint-placeholder-count="4">
+        <div style="display:flex; align-items:center; gap:8px; padding:8px 16px; border-radius:999px; font-size:13.5px; font-weight:500; background:{{ p.bg }}; color:{{ p.fg }}; border:1px solid {{ p.bd }};">
+          <span>{{ p.n }}</span><span>{{ p.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:22px; align-items:start;">
+
+      <!-- STEP CARD -->
+      <div style="grid-column:span 1; background:#ffffff; border:1px solid #e9e7dc; border-radius:18px; padding:28px; min-height:420px;">
+
+        <!-- STEP 1 : TYPE -->
+        <sc-if value="{{ isStep1 }}" hint-placeholder-val="{{ true }}">
+          <div style="font-weight:600; font-size:18px; margin-bottom:18px;">How would you like to consult?</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px;">
+            <sc-for list="{{ types }}" as="t" hint-placeholder-count="4">
+              <button onClick="{{ t.pick }}" style="text-align:left; cursor:pointer; background:{{ t.bg }}; border:2px solid {{ t.bd }}; border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:8px; min-height:44px; font-family:'Jost',sans-serif;" style-hover="border-color:#2e7d3a;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                  <span style="font-weight:600; font-size:16px; color:#22302a;">{{ t.title }}</span>
+                  <span style="font-weight:600; font-size:15px; color:#1e5c30; white-space:nowrap;">₹{{ t.fee }}</span>
+                </div>
+                <span style="font-size:13.5px; color:#6d7268; line-height:1.5;">{{ t.desc }}</span>
+                <span style="font-size:12px; color:#7a5b28; letter-spacing:0.08em;">{{ t.tag }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- STEP 2 : SCHEDULE -->
+        <sc-if value="{{ isStep2 }}" hint-placeholder-val="{{ false }}">
+          <div style="font-weight:600; font-size:18px; margin-bottom:18px;">Pick a day &amp; time</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+            <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+              <button onClick="{{ d.pick }}" disabled="{{ d.closed }}" style="cursor:pointer; min-width:74px; min-height:44px; padding:10px 12px; border-radius:12px; border:2px solid {{ d.bd }}; background:{{ d.bg }}; opacity:{{ d.op }}; font-family:'Jost',sans-serif; text-align:center;">
+                <div style="font-weight:600; font-size:14px; color:#22302a;">{{ d.label }}</div>
+                <div style="font-size:12px; color:#6d7268; margin-top:2px;">{{ d.sub }}</div>
+              </button>
+            </sc-for>
+          </div>
+          <div style="font-size:13px; letter-spacing:0.14em; color:#7a5b28; margin-bottom:10px;">MORNING · 9:30 – 12:30</div>
+          <div style="display:flex; gap:9px; flex-wrap:wrap; margin-bottom:18px;">
+            <sc-for list="{{ morning }}" as="s" hint-placeholder-count="6">
+              <button onClick="{{ s.pick }}" style="cursor:pointer; min-height:44px; padding:10px 16px; border-radius:999px; border:2px solid {{ s.bd }}; background:{{ s.bg }}; color:#22302a; font-family:'Jost',sans-serif; font-size:14.5px; font-weight:500;">{{ s.t }}</button>
+            </sc-for>
+          </div>
+          <div style="font-size:13px; letter-spacing:0.14em; color:#7a5b28; margin-bottom:10px;">EVENING · 5:30 – 8:00</div>
+          <div style="display:flex; gap:9px; flex-wrap:wrap;">
+            <sc-for list="{{ evening }}" as="s" hint-placeholder-count="5">
+              <button onClick="{{ s.pick }}" style="cursor:pointer; min-height:44px; padding:10px 16px; border-radius:999px; border:2px solid {{ s.bd }}; background:{{ s.bg }}; color:#22302a; font-family:'Jost',sans-serif; font-size:14.5px; font-weight:500;">{{ s.t }}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex; gap:12px; margin-top:26px;">
+            <button onClick="{{ back1 }}" style="cursor:pointer; background:none; border:none; color:#6d7268; font-family:'Jost'; font-size:15px; min-height:44px;">← Back</button>
+            <button onClick="{{ toDetails }}" disabled="{{ noSlot }}" style="cursor:pointer; margin-left:auto; background:{{ nextBg2 }}; color:#f6f5ef; border:none; border-radius:999px; padding:13px 30px; font-family:'Jost'; font-weight:500; font-size:16px; min-height:44px;">Continue</button>
+          </div>
+        </sc-if>
+
+        <!-- STEP 3 : DETAILS -->
+        <sc-if value="{{ isStep3 }}" hint-placeholder-val="{{ false }}">
+          <div style="font-weight:600; font-size:18px; margin-bottom:18px;">Patient details</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;">
+            <label style="display:flex; flex-direction:column; gap:6px; font-size:13.5px; color:#6d7268;">Full name *
+              <input onInput="{{ setName }}" value="{{ name }}" placeholder="e.g. Ramesh Patel" style="border:1.5px solid #d9d6c8; border-radius:10px; padding:13px 14px; font-family:'Jost'; font-size:15.5px; background:#fbfaf6;">
+            </label>
+            <label style="display:flex; flex-direction:column; gap:6px; font-size:13.5px; color:#6d7268;">Age
+              <input onInput="{{ setAge }}" value="{{ age }}" placeholder="e.g. 34" inputMode="numeric" style="border:1.5px solid #d9d6c8; border-radius:10px; padding:13px 14px; font-family:'Jost'; font-size:15.5px; background:#fbfaf6;">
+            </label>
+          </div>
+          <label style="display:flex; flex-direction:column; gap:6px; font-size:13.5px; color:#6d7268; margin-top:14px;">WhatsApp number * <span style="font-size:12px; color:#9a9d92;">(all updates &amp; links arrive here)</span>
+            <input onInput="{{ setPhone }}" value="{{ phone }}" placeholder="10-digit mobile number" inputMode="tel" style="border:1.5px solid #d9d6c8; border-radius:10px; padding:13px 14px; font-family:'Jost'; font-size:15.5px; background:#fbfaf6;">
+          </label>
+          <label style="display:flex; flex-direction:column; gap:6px; font-size:13.5px; color:#6d7268; margin-top:14px;">Describe the problem (optional)
+            <textarea onInput="{{ setNote }}" value="{{ note }}" rows="3" placeholder="Symptoms, since when, any ongoing medicines…" style="border:1.5px solid #d9d6c8; border-radius:10px; padding:13px 14px; font-family:'Jost'; font-size:15.5px; background:#fbfaf6; resize:vertical;"></textarea>
+          </label>
+          <div style="display:flex; gap:12px; margin-top:24px;">
+            <button onClick="{{ back2 }}" style="cursor:pointer; background:none; border:none; color:#6d7268; font-family:'Jost'; font-size:15px; min-height:44px;">← Back</button>
+            <button onClick="{{ toPay }}" disabled="{{ noDetails }}" style="cursor:pointer; margin-left:auto; background:{{ nextBg3 }}; color:#f6f5ef; border:none; border-radius:999px; padding:13px 30px; font-family:'Jost'; font-weight:500; font-size:16px; min-height:44px;">Continue to payment</button>
+          </div>
+        </sc-if>
+
+        <!-- STEP 4 : PAYMENT -->
+        <sc-if value="{{ isStep4 }}" hint-placeholder-val="{{ false }}">
+          <div style="font-weight:600; font-size:18px; margin-bottom:18px;">Payment</div>
+          <div style="background:#fbfaf6; border:1px solid #e9e7dc; border-radius:14px; padding:20px;">
+            <div style="display:flex; justify-content:space-between; font-size:15px; color:#4b5850; padding:6px 0;"><span>{{ payTypeLabel }} consultation</span><span>₹{{ fee }}</span></div>
+            <sc-if value="{{ showProc }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; justify-content:space-between; font-size:15px; color:#4b5850; padding:6px 0;"><span>Payment processing (2.5%)</span><span>₹{{ procFee }}</span></div>
+            </sc-if>
+            <div style="height:1px; background:#e4e2d6; margin:10px 0;"></div>
+            <div style="display:flex; justify-content:space-between; font-weight:600; font-size:17px; color:#22302a; padding:4px 0;"><span>Total</span><span>₹{{ total }}</span></div>
+          </div>
+          <button onClick="{{ payOnline }}" style="cursor:pointer; width:100%; margin-top:18px; background:#1e5c30; color:#f6f5ef; border:none; border-radius:12px; padding:16px; font-family:'Jost'; font-weight:500; font-size:16.5px; min-height:48px; box-shadow:0 6px 16px rgba(23,84,39,0.25);" style-hover="background:#175427;">Pay ₹{{ total }} securely</button>
+          <div style="text-align:center; font-size:12.5px; color:#9a9d92; margin-top:10px;">UPI · Cards · NetBanking · Wallets — powered by Razorpay</div>
+          <sc-if value="{{ isVisit }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ payAtClinic }}" style="cursor:pointer; width:100%; margin-top:14px; background:none; border:1.5px solid #2e7d3a; color:#1e5c30; border-radius:12px; padding:14px; font-family:'Jost'; font-weight:500; font-size:15.5px; min-height:48px;" style-hover="background:#eef4ea;">Reserve now, pay at the clinic</button>
+          </sc-if>
+          <div style="display:flex; gap:12px; margin-top:18px;">
+            <button onClick="{{ back3 }}" style="cursor:pointer; background:none; border:none; color:#6d7268; font-family:'Jost'; font-size:15px; min-height:44px;">← Back</button>
+          </div>
+        </sc-if>
+
+        <!-- STEP 5 : CONFIRMED -->
+        <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align:center; padding:16px 0;">
+            <div style="width:66px; height:66px; border-radius:50%; background:#eef4ea; border:2px solid #2e7d3a; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+              <span style="width:26px; height:14px; border-left:3.5px solid #1e5c30; border-bottom:3.5px solid #1e5c30; transform:rotate(-45deg) translate(2px,-4px); display:block;"></span>
+            </div>
+            <div style="font-family:'Cinzel',serif; font-weight:700; font-size:24px; color:#175427;">Appointment confirmed</div>
+            <div style="font-size:14px; color:#6d7268; margin-top:6px;">Booking ID</div>
+            <div style="font-weight:600; font-size:19px; letter-spacing:0.06em; color:#22302a; margin-top:2px;">{{ bookingId }}</div>
+          </div>
+          <div style="background:#fbfaf6; border:1px solid #e9e7dc; border-radius:14px; padding:18px 20px; font-size:15px; color:#4b5850; line-height:1.7;">
+            <div><b style="color:#22302a;">{{ confName }}</b> · {{ payTypeLabel }}</div>
+            <div>{{ confWhen }}</div>
+            <div>{{ confPay }}</div>
+          </div>
+          <div style="background:#eef4ea; border-radius:14px; padding:16px 20px; font-size:14.5px; color:#2e5236; line-height:1.65; margin-top:14px;">{{ confNote }}</div>
+          <button onClick="{{ restart }}" style="cursor:pointer; width:100%; margin-top:18px; background:none; border:1.5px solid #d9d6c8; color:#6d7268; border-radius:12px; padding:13px; font-family:'Jost'; font-size:15px; min-height:44px;" style-hover="border-color:#2e7d3a; color:#1e5c30;">Book another appointment</button>
+        </sc-if>
+      </div>
+
+      <!-- SUMMARY SIDE -->
+      <div style="background:#12301c; color:#e9efe6; border-radius:18px; padding:28px; position:sticky; top:96px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+          <img src="assets/logo.png" alt="" style="width:46px; height:46px; object-fit:cover; object-position:top; border-radius:10px; background:#fff;">
+          <div>
+            <div style="font-family:'Cinzel',serif; font-weight:700; font-size:16px; letter-spacing:0.05em;">OM CLINIC</div>
+            <div style="font-size:11px; letter-spacing:0.24em; color:#9db3a4;">HOMEOPATHY · BODELI</div>
+          </div>
+        </div>
+        <div style="font-size:12.5px; letter-spacing:0.2em; color:#9db3a4; margin-bottom:12px;">YOUR BOOKING</div>
+        <div style="display:flex; flex-direction:column; gap:12px; font-size:15px;">
+          <div style="display:flex; justify-content:space-between; gap:12px;"><span style="color:#9db3a4;">Consultation</span><span style="text-align:right;">{{ sumType }}</span></div>
+          <div style="display:flex; justify-content:space-between; gap:12px;"><span style="color:#9db3a4;">Schedule</span><span style="text-align:right;">{{ sumWhen }}</span></div>
+          <div style="display:flex; justify-content:space-between; gap:12px;"><span style="color:#9db3a4;">Patient</span><span style="text-align:right;">{{ sumWho }}</span></div>
+          <div style="height:1px; background:#2b4a35;"></div>
+          <div style="display:flex; justify-content:space-between; font-weight:600; font-size:17px;"><span>Total</span><span>₹{{ total }}</span></div>
+        </div>
+        <div style="margin-top:22px; padding-top:18px; border-top:1px solid #2b4a35; font-size:13px; color:#9db3a4; line-height:1.7;">
+          Confirmation, reminders and your consultation link arrive on WhatsApp. Cancel or reschedule free up to 2 hours before.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCTOR -->
+  <section id="doctor" style="background:#ffffff; border-top:1px solid #e9e7dc; border-bottom:1px solid #e9e7dc;">
+    <div style="max-width:1160px; margin:0 auto; padding:56px 20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:40px; align-items:center;">
+      <div style="display:flex; justify-content:center;">
+        <image-slot id="doctor-photo" shape="rounded" radius="18" placeholder="Doctor's photo" style="width:min(360px,80vw); height:400px;"></image-slot>
+      </div>
+      <div>
+        <div style="font-size:12.5px; letter-spacing:0.28em; color:#7a5b28; text-transform:uppercase; font-weight:500;">Your doctor</div>
+        <h2 style="font-family:'Cinzel',serif; font-weight:700; font-size:clamp(24px,3vw,32px); color:#175427; margin:12px 0 14px;">Dr. [Name], BHMS</h2>
+        <p style="font-size:16px; line-height:1.7; color:#4b5850; margin:0 0 18px; max-width:520px; text-wrap:pretty;">[Short introduction — years of practice, specialisations such as skin, allergy, chronic conditions, women's and children's health, and the approach to individualised homeopathic treatment.]</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:14px; color:#1e5c30; font-weight:500;">
+          <span style="background:#eef4ea; padding:9px 16px; border-radius:999px;">Chronic conditions</span>
+          <span style="background:#eef4ea; padding:9px 16px; border-radius:999px;">Skin &amp; allergy</span>
+          <span style="background:#eef4ea; padding:9px 16px; border-radius:999px;">Child care</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISIT -->
+  <section id="visit" style="max-width:1160px; margin:0 auto; padding:56px 20px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:28px; align-items:stretch;">
+      <div style="background:#ffffff; border:1px solid #e9e7dc; border-radius:18px; padding:30px;">
+        <h2 style="font-family:'Cinzel',serif; font-weight:700; font-size:24px; color:#175427; margin:0 0 16px;">Visit the clinic</h2>
+        <div style="font-size:15.5px; color:#4b5850; line-height:1.8;">
+          OM Clinic, [Street / Landmark]<br>Bodeli, Chhota Udaipur, Gujarat<br><br>
+          <b style="color:#22302a;">Timings</b><br>Mon – Sat · 9:30 AM – 12:30 PM &amp; 5:30 – 8:00 PM<br>Sunday closed<br><br>
+          <b style="color:#22302a;">Phone / WhatsApp</b><br><a href="tel:+910000000000">+91 00000 00000</a>
+        </div>
+      </div>
+      <image-slot id="clinic-photo" shape="rounded" radius="18" placeholder="Clinic photo or map"></image-slot>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="background:#12301c; color:#9db3a4;">
+    <div style="max-width:1160px; margin:0 auto; padding:36px 20px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+      <img src="assets/logo.png" alt="" style="width:44px; height:44px; object-fit:cover; object-position:top; border-radius:10px; background:#fff;">
+      <div style="font-size:14px; line-height:1.6;">
+        <div style="font-family:'Cinzel',serif; font-weight:700; color:#e9efe6; letter-spacing:0.05em;">OM CLINIC</div>
+        <div>omclinicbodeli.com · Care · Cure · Compassion</div>
+      </div>
+      <div style="margin-left:auto; font-size:13px; display:flex; gap:20px; flex-wrap:wrap;">
+        <a href="#book" style="color:#c9d8cc;">Book appointment</a>
+        <a href="#doctor" style="color:#c9d8cc;">Doctor</a>
+        <a href="#visit" style="color:#c9d8cc;">Visit us</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp float -->
+  <a href="https://wa.me/910000000000" title="Chat on WhatsApp" style="position:fixed; right:22px; bottom:22px; width:58px; height:58px; border-radius:50%; background:#25a04a; box-shadow:0 8px 20px rgba(18,48,28,0.35); display:flex; align-items:center; justify-content:center; z-index:60;" style-hover="background:#1e8a3e;">
+    <span style="width:26px; height:26px; border-radius:50% 50% 50% 4px; border:3px solid #fff; display:block;"></span>
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;meetFee&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:400,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;max&quot;:2000,&quot;unit&quot;:&quot;₹&quot;,&quot;section&quot;:&quot;Consultation fees&quot;},&quot;callFee&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:250,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;max&quot;:2000,&quot;unit&quot;:&quot;₹&quot;,&quot;section&quot;:&quot;Consultation fees&quot;},&quot;visitFee&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:200,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;max&quot;:2000,&quot;unit&quot;:&quot;₹&quot;,&quot;section&quot;:&quot;Consultation fees&quot;},&quot;msgFee&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:150,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;max&quot;:2000,&quot;unit&quot;:&quot;₹&quot;,&quot;section&quot;:&quot;Consultation fees&quot;},&quot;passFee&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Payments&quot;}}">
+class Component extends DCLogic {
+  state = { step: 1, type: null, day: null, slot: null, name: '', age: '', phone: '', note: '', payMode: null, bookingId: null };
+
+  fees() {
+    const p = this.props;
+    return { meet: p.meetFee ?? 400, call: p.callFee ?? 250, visit: p.visitFee ?? 200, message: p.msgFee ?? 150 };
+  }
+  typeDefs() {
+    const f = this.fees();
+    return [
+      { id: 'meet', title: 'Google Meet Video', desc: 'Face-to-face video consultation from home.', tag: 'LINK SENT ON WHATSAPP', fee: f.meet },
+      { id: 'call', title: 'Voice Call', desc: 'The doctor calls you at your chosen time.', tag: 'NO INTERNET NEEDED', fee: f.call },
+      { id: 'visit', title: 'Clinic Visit', desc: 'Meet the doctor in person at OM Clinic, Bodeli.', tag: 'PAY ONLINE OR AT CLINIC', fee: f.visit },
+      { id: 'message', title: 'Message Assistance', desc: 'Describe your problem; get the doctor\u2019s reply on WhatsApp.', tag: 'REPLY WITHIN 4 WORKING HOURS', fee: f.message }
+    ];
+  }
+  dayList() {
+    const out = [], now = new Date();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now); d.setDate(now.getDate() + i);
+      out.push({
+        i, closed: d.getDay() === 0,
+        label: i === 0 ? 'Today' : i === 1 ? 'Tmrw' : d.toLocaleDateString('en-IN', { weekday: 'short' }),
+        sub: d.getDay() === 0 ? 'Closed' : d.getDate() + ' ' + d.toLocaleDateString('en-IN', { month: 'short' }),
+        full: d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })
+      });
+    }
+    return out;
+  }
+
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const types = this.typeDefs().map(t => ({
+      ...t,
+      bg: s.type === t.id ? '#eef4ea' : '#fbfaf6',
+      bd: s.type === t.id ? '#2e7d3a' : '#e4e2d6',
+      pick: () => set({ type: t.id, step: t.id === 'message' ? 3 : 2 })
+    }));
+    const days = this.dayList().map(d => ({
+      ...d,
+      bg: s.day === d.i ? '#eef4ea' : '#fbfaf6',
+      bd: s.day === d.i ? '#2e7d3a' : '#e4e2d6',
+      op: d.closed ? '0.45' : '1',
+      pick: () => set({ day: d.i, slot: null })
+    }));
+    const mkSlot = t => ({ t, bg: s.slot === t ? '#eef4ea' : '#fbfaf6', bd: s.slot === t ? '#2e7d3a' : '#e4e2d6', pick: () => set({ slot: t }) });
+    const curType = this.typeDefs().find(t => t.id === s.type);
+    const fee = curType ? curType.fee : 0;
+    const passFee = this.props.passFee ?? false;
+    const procFee = passFee ? Math.ceil(fee * 0.025) : 0;
+    const total = fee + procFee;
+    const dayObj = this.dayList()[s.day];
+    const whenTxt = s.type === 'message' ? 'Reply within 4 working hours' : (dayObj && s.slot ? dayObj.full + ' · ' + s.slot : '—');
+    const noSlot = s.day == null || !s.slot;
+    const noDetails = !s.name.trim() || s.phone.replace(/\D/g, '').length < 10;
+    const stepNames = ['Consultation', 'Schedule', 'Details', 'Payment'];
+    const skipSched = s.type === 'message';
+    const progress = stepNames.map((label, i) => {
+      const n = i + 1, cur = s.step === n && !s.bookingId, done = s.bookingId || s.step > n || (skipSched && n === 2 && s.step > 1);
+      return { n: done ? '✓' : n, label, bg: cur ? '#1e5c30' : done ? '#eef4ea' : '#ffffff', fg: cur ? '#f6f5ef' : done ? '#1e5c30' : '#9a9d92', bd: cur ? '#1e5c30' : done ? '#cfe0c8' : '#e4e2d6' };
+    });
+    const confNotes = {
+      meet: 'Your Google Meet link will arrive on WhatsApp 15 minutes before the slot. Please keep your recent reports handy.',
+      call: 'The doctor will call ' + (s.phone || 'your number') + ' at the slot time. Keep your phone reachable.',
+      visit: 'Show your booking ID at the reception. Please arrive 10 minutes early.',
+      message: 'Send your problem details on WhatsApp now \u2014 the doctor replies within 4 working hours.'
+    };
+    return {
+      isStep1: s.step === 1 && !s.bookingId,
+      isStep2: s.step === 2 && !s.bookingId,
+      isStep3: s.step === 3 && !s.bookingId,
+      isStep4: s.step === 4 && !s.bookingId,
+      isDone: !!s.bookingId,
+      types, days,
+      morning: ['09:30', '10:00', '10:30', '11:00', '11:30', '12:00'].map(mkSlot),
+      evening: ['17:30', '18:00', '18:30', '19:00', '19:30'].map(mkSlot),
+      progress,
+      name: s.name, age: s.age, phone: s.phone, note: s.note,
+      setName: e => set({ name: e.target.value }),
+      setAge: e => set({ age: e.target.value }),
+      setPhone: e => set({ phone: e.target.value }),
+      setNote: e => set({ note: e.target.value }),
+      back1: () => set({ step: 1 }),
+      back2: () => set({ step: skipSched ? 1 : 2 }),
+      back3: () => set({ step: 3 }),
+      toDetails: () => { if (!noSlot) set({ step: 3 }); },
+      toPay: () => { if (!noDetails) set({ step: 4 }); },
+      noSlot, noDetails,
+      nextBg2: noSlot ? '#b9c4b6' : '#1e5c30',
+      nextBg3: noDetails ? '#b9c4b6' : '#1e5c30',
+      isVisit: s.type === 'visit',
+      payTypeLabel: curType ? curType.title : '—',
+      fee, procFee, total, showProc: procFee > 0,
+      payOnline: () => this.confirm('online'),
+      payAtClinic: () => this.confirm('clinic'),
+      restart: () => set({ step: 1, type: null, day: null, slot: null, payMode: null, bookingId: null }),
+      bookingId: s.bookingId || '',
+      confName: s.name || 'Patient', confWhen: whenTxt,
+      confPay: s.payMode === 'clinic' ? 'Pay \u20B9' + total + ' at the clinic' : 'Paid \u20B9' + total + ' \u00B7 Razorpay',
+      confNote: confNotes[s.type] || '',
+      sumType: curType ? curType.title : '—',
+      sumWhen: whenTxt,
+      sumWho: s.name.trim() ? s.name + (s.age ? ', ' + s.age : '') : '—'
+    };
+  }
+  confirm(mode) {
+    const d = new Date();
+    const id = 'OM-' + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + Math.floor(100 + Math.random() * 900);
+    this.setState({ payMode: mode, bookingId: id });
+  }
+}
+</script>
+</body>
+</html>
