@@ -1,0 +1,131 @@
+{
+  "heroSubtitle": "Homeopathy Clinic · Bodeli, Gujarat",
+  "heroHeadline": "Care · Cure · Compassion,",
+  "heroHeadlineHighlight": "now a tap away",
+  "heroDescription": "Consult our expert homeopathy doctor via video call, voice call, clinic visit, or simple WhatsApp message assistance. Pay securely online and receive every update on WhatsApp.",
+  "heroPrimaryCtaText": "Book an Appointment",
+  "heroSecondaryCtaText": "WhatsApp Us",
+  "heroLogoUrl": "/assets/logo.png",
+  "stats": [
+    {
+      "label": "Years of Clinical Practice",
+      "val": "15+"
+    },
+    {
+      "label": "Recovered Patients",
+      "val": "10,000+"
+    },
+    {
+      "label": "Patient Satisfaction",
+      "val": "98%"
+    },
+    {
+      "label": "Natural Homeopathic Care",
+      "val": "100%"
+    }
+  ],
+  "steps": [
+    {
+      "num": "1",
+      "title": "Choose",
+      "desc": "how you want to consult"
+    },
+    {
+      "num": "2",
+      "title": "Pick",
+      "desc": "a day and time slot"
+    },
+    {
+      "num": "3",
+      "title": "Pay securely",
+      "desc": "with UPI or card"
+    },
+    {
+      "num": "4",
+      "title": "Get confirmed",
+      "desc": "on WhatsApp instantly"
+    }
+  ],
+  "doctorTitle": "Your doctor",
+  "doctorName": "Dr. [Name]",
+  "doctorDegree": "BHMS · Senior Homeopath",
+  "doctorBio": "Experienced homeopathy physician practicing in Bodeli, offering constitutional treatment for chronic conditions, skin allergies, respiratory concerns, women’s and child care. Every treatment is tailored to the individual’s unique physical and emotional health.",
+  "doctorPhotoUrl": "/assets/logo.png",
+  "doctorSpecialties": [
+    "Chronic conditions",
+    "Skin & allergy",
+    "Child care"
+  ],
+  "topConditions": [
+    {
+      "id": "1",
+      "title": "Skin & Allergy Care",
+      "desc": "Eczema, Psoriasis, Urticaria, Hives & Chronic Acne.",
+      "link": "/treatments#skin"
+    },
+    {
+      "id": "2",
+      "title": "Asthma & Sinusitis",
+      "desc": "Allergic Rhinitis, Wheezing, Bronchitis & Recurrent Sneezing.",
+      "link": "/treatments#chronic"
+    },
+    {
+      "id": "3",
+      "title": "Women's Health & PCOS",
+      "desc": "Hormonal Imbalance, Irregular Periods & Thyroid Support.",
+      "link": "/treatments#women"
+    },
+    {
+      "id": "4",
+      "title": "Child Care & Immunity",
+      "desc": "Recurrent Cold/Cough, Tonsillitis & Appetite Boost.",
+      "link": "/treatments#child"
+    }
+  ],
+  "testimonials": [
+    {
+      "id": "t1",
+      "name": "Patel Family (Bodeli)",
+      "text": "Dr. [Name] treated my son’s chronic eczema within 3 months. Highly recommended homeopathy clinic in Bodeli!",
+      "rating": 5
+    },
+    {
+      "id": "t2",
+      "name": "Sunita M. (Chhota Udaipur)",
+      "text": "Very smooth video consultation experience. Got medicines prescribed and instructions delivered directly on WhatsApp.",
+      "rating": 5
+    },
+    {
+      "id": "t3",
+      "name": "Jayeshbhai K. (Vadodara)",
+      "text": "My migraine headaches reduced significantly. Great personal care and clear guidance for long-term health.",
+      "rating": 5
+    }
+  ],
+  "faqs": [
+    {
+      "id": "f1",
+      "q": "How does online video/voice consultation work?",
+      "a": "After selecting your consultation mode and slot on our website, you get instant confirmation on WhatsApp. For video calls, a Google Meet link arrives 15 minutes before your time."
+    },
+    {
+      "id": "f2",
+      "q": "Are homeopathic medicines safe for young children and elderly?",
+      "a": "Yes, homeopathic remedies are 100% natural, gentle, and ultra-diluted with zero toxic side effects, making them ideal for infants, children, and elderly patients."
+    },
+    {
+      "id": "f3",
+      "q": "How can I pay for my appointment?",
+      "a": "We support all secure online payment methods including UPI (GPay, PhonePe, Paytm), Debit/Credit Cards, and NetBanking via Razorpay. For clinic visits, you can also pay in person."
+    },
+    {
+      "id": "f4",
+      "q": "Can I reschedule or cancel my booking?",
+      "a": "Yes! You can reschedule or modify your consultation free of cost up to 2 hours before the appointment by contacting clinic support on WhatsApp."
+    }
+  ],
+  "clinicAddress": "OM Clinic, Bodeli Main Road, Bodeli, Chhota Udaipur, Gujarat",
+  "clinicTimings": "Mon – Sat · 9:30 AM – 12:30 PM & 5:30 – 8:00 PM (Sunday closed)",
+  "phoneWhatsapp": "+91 00000 00000",
+  "googleMapsUrl": "https://maps.app.goo.gl/Vzud4ZUAk2Aeji2G6"
+}

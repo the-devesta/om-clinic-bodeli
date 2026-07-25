@@ -214,50 +214,62 @@ Need to reschedule? Contact us on WhatsApp up to 2 hours before your slot.
   },
 ];
 
+// In-memory fallback caches for serverless deployments
+let memorySiteContent: SiteContent = { ...DEFAULT_SITE_CONTENT };
+let memoryCustomPages: CustomPage[] = [...INITIAL_CUSTOM_PAGES];
+
 function ensureCmsFiles() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(SITE_CONTENT_FILE)) {
-    fs.writeFileSync(SITE_CONTENT_FILE, JSON.stringify(DEFAULT_SITE_CONTENT, null, 2), 'utf-8');
-  }
-  if (!fs.existsSync(CUSTOM_PAGES_FILE)) {
-    fs.writeFileSync(CUSTOM_PAGES_FILE, JSON.stringify(INITIAL_CUSTOM_PAGES, null, 2), 'utf-8');
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(SITE_CONTENT_FILE)) {
+      fs.writeFileSync(SITE_CONTENT_FILE, JSON.stringify(DEFAULT_SITE_CONTENT, null, 2), 'utf-8');
+    }
+    if (!fs.existsSync(CUSTOM_PAGES_FILE)) {
+      fs.writeFileSync(CUSTOM_PAGES_FILE, JSON.stringify(INITIAL_CUSTOM_PAGES, null, 2), 'utf-8');
+    }
+  } catch (e) {
+    // Graceful fallback for read-only serverless filesystem on Vercel
   }
 }
 
 export function getSiteContent(): SiteContent {
-  ensureCmsFiles();
   try {
-    const raw = fs.readFileSync(SITE_CONTENT_FILE, 'utf-8');
-    return { ...DEFAULT_SITE_CONTENT, ...JSON.parse(raw) };
+    ensureCmsFiles();
+    if (fs.existsSync(SITE_CONTENT_FILE)) {
+      const raw = fs.readFileSync(SITE_CONTENT_FILE, 'utf-8');
+      const parsed = JSON.parse(raw);
+      memorySiteContent = { ...DEFAULT_SITE_CONTENT, ...parsed };
+    }
   } catch (e) {
-    console.error('Error reading site content CMS file:', e);
-    return DEFAULT_SITE_CONTENT;
+    // Return memory fallback if file system is read-only
   }
+  return memorySiteContent;
 }
 
 export function saveSiteContent(content: Partial<SiteContent>): SiteContent {
-  ensureCmsFiles();
-  const current = getSiteContent();
-  const updated = { ...current, ...content };
+  memorySiteContent = { ...getSiteContent(), ...content };
   try {
-    fs.writeFileSync(SITE_CONTENT_FILE, JSON.stringify(updated, null, 2), 'utf-8');
+    ensureCmsFiles();
+    fs.writeFileSync(SITE_CONTENT_FILE, JSON.stringify(memorySiteContent, null, 2), 'utf-8');
   } catch (e) {
-    console.error('Error writing site content CMS file:', e);
+    console.warn('Read-only filesystem on deployment, saved in memory:', e);
   }
-  return updated;
+  return memorySiteContent;
 }
 
 export function getCustomPages(): CustomPage[] {
-  ensureCmsFiles();
   try {
-    const raw = fs.readFileSync(CUSTOM_PAGES_FILE, 'utf-8');
-    return JSON.parse(raw);
+    ensureCmsFiles();
+    if (fs.existsSync(CUSTOM_PAGES_FILE)) {
+      const raw = fs.readFileSync(CUSTOM_PAGES_FILE, 'utf-8');
+      memoryCustomPages = JSON.parse(raw);
+    }
   } catch (e) {
-    console.error('Error reading custom pages file:', e);
-    return INITIAL_CUSTOM_PAGES;
+    // Return memory fallback if file system is read-only
   }
+  return memoryCustomPages;
 }
 
 export function getCustomPageBySlug(slug: string): CustomPage | null {
@@ -266,7 +278,6 @@ export function getCustomPageBySlug(slug: string): CustomPage | null {
 }
 
 export function saveCustomPage(pageData: Partial<CustomPage> & { slug: string; title: string }): CustomPage {
-  ensureCmsFiles();
   const pages = getCustomPages();
   const idx = pages.findIndex((p) => p.slug.toLowerCase() === pageData.slug.toLowerCase());
 
@@ -287,23 +298,26 @@ export function saveCustomPage(pageData: Partial<CustomPage> & { slug: string; t
     pages.push(updatedPage);
   }
 
+  memoryCustomPages = pages;
+
   try {
-    fs.writeFileSync(CUSTOM_PAGES_FILE, JSON.stringify(pages, null, 2), 'utf-8');
+    ensureCmsFiles();
+    fs.writeFileSync(CUSTOM_PAGES_FILE, JSON.stringify(memoryCustomPages, null, 2), 'utf-8');
   } catch (e) {
-    console.error('Error saving custom page:', e);
+    console.warn('Read-only filesystem on deployment, saved custom page in memory:', e);
   }
 
   return updatedPage;
 }
 
 export function deleteCustomPage(slug: string): boolean {
-  ensureCmsFiles();
   const pages = getCustomPages();
-  const filtered = pages.filter((p) => p.slug.toLowerCase() !== slug.toLowerCase());
+  memoryCustomPages = pages.filter((p) => p.slug.toLowerCase() !== slug.toLowerCase());
   try {
-    fs.writeFileSync(CUSTOM_PAGES_FILE, JSON.stringify(filtered, null, 2), 'utf-8');
+    ensureCmsFiles();
+    fs.writeFileSync(CUSTOM_PAGES_FILE, JSON.stringify(memoryCustomPages, null, 2), 'utf-8');
   } catch (e) {
-    console.error('Error deleting custom page:', e);
+    console.warn('Read-only filesystem on deployment, deleted custom page in memory:', e);
   }
   return true;
 }

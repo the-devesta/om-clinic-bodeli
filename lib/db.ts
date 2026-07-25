@@ -64,38 +64,46 @@ const INITIAL_SEED: Appointment[] = [
   },
 ];
 
+let memoryAppointments: Appointment[] = [...INITIAL_SEED];
+
 function ensureDataFile() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(DATA_FILE)) {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(INITIAL_SEED, null, 2), 'utf-8');
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(DATA_FILE)) {
+      fs.writeFileSync(DATA_FILE, JSON.stringify(INITIAL_SEED, null, 2), 'utf-8');
+    }
+  } catch (e) {
+    // Read-only filesystem fallback
   }
 }
 
 export function getAppointments(): Appointment[] {
-  ensureDataFile();
   try {
-    const raw = fs.readFileSync(DATA_FILE, 'utf-8');
-    return JSON.parse(raw);
+    ensureDataFile();
+    if (fs.existsSync(DATA_FILE)) {
+      const raw = fs.readFileSync(DATA_FILE, 'utf-8');
+      memoryAppointments = JSON.parse(raw);
+    }
   } catch (error) {
-    console.error('Error reading appointments DB:', error);
-    return INITIAL_SEED;
+    // Return in-memory list on read-only environments
   }
+  return memoryAppointments;
 }
 
 export function saveAppointments(appointments: Appointment[]): void {
-  ensureDataFile();
+  memoryAppointments = appointments;
   try {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(appointments, null, 2), 'utf-8');
+    ensureDataFile();
+    fs.writeFileSync(DATA_FILE, JSON.stringify(memoryAppointments, null, 2), 'utf-8');
   } catch (error) {
-    console.error('Error writing appointments DB:', error);
+    console.warn('Read-only filesystem on deployment, saved appointments in memory:', error);
   }
 }
 
 export function addAppointment(app: Appointment): Appointment {
   const list = getAppointments();
-  // Prepend to top of list
   const updated = [app, ...list.filter((x) => x.bookingId !== app.bookingId)];
   saveAppointments(updated);
   return app;
