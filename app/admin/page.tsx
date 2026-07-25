@@ -22,13 +22,15 @@ import {
   CheckCircle2,
   ExternalLink,
   Edit,
+  UserCheck,
+  Stethoscope,
 } from 'lucide-react';
 import { Appointment } from '@/lib/db';
-import { SiteContent, CustomPage } from '@/lib/cms';
+import { SiteContent, CustomPage, DoctorItem } from '@/lib/types';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'appointments' | 'cms' | 'pages' | 'media'>('appointments');
+  const [activeTab, setActiveTab] = useState<'appointments' | 'cms' | 'doctors' | 'pages' | 'media'>('appointments');
 
   // Appointments state
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -53,6 +55,20 @@ export default function AdminDashboardPage() {
   const [siteContent, setSiteContent] = useState<Partial<SiteContent>>({});
   const [savingCms, setSavingCms] = useState(false);
   const [cmsSaveSuccess, setCmsSaveSuccess] = useState(false);
+
+  // Multiple Doctors state
+  const [showDoctorModal, setShowDoctorModal] = useState(false);
+  const [doctorForm, setDoctorForm] = useState<DoctorItem>({
+    id: '',
+    name: '',
+    degree: '',
+    title: '',
+    bio: '',
+    photoUrl: '/assets/logo.png',
+    specialties: [],
+    experienceYears: '',
+  });
+  const [specialtiesInput, setSpecialtiesInput] = useState('');
 
   // Custom Pages state
   const [customPages, setCustomPages] = useState<CustomPage[]>([]);
@@ -224,6 +240,67 @@ export default function AdminDashboardPage() {
     }
   };
 
+  // Save Doctor Profile to Roster
+  const handleSaveDoctor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!doctorForm.name) return;
+
+    const updatedDoctor: DoctorItem = {
+      ...doctorForm,
+      id: doctorForm.id || `doc-${Date.now()}`,
+      specialties: specialtiesInput.split(',').map((s) => s.trim()).filter(Boolean),
+    };
+
+    const currentDoctors = siteContent.doctors || [];
+    const idx = currentDoctors.findIndex((d) => d.id === updatedDoctor.id);
+
+    let newDoctors: DoctorItem[] = [];
+    if (idx !== -1) {
+      newDoctors = [...currentDoctors];
+      newDoctors[idx] = updatedDoctor;
+    } else {
+      newDoctors = [...currentDoctors, updatedDoctor];
+    }
+
+    const updatedContent = { ...siteContent, doctors: newDoctors };
+
+    try {
+      const res = await fetch('/api/cms/content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedContent),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSiteContent(data.content);
+        setShowDoctorModal(false);
+      }
+    } catch (e) {
+      console.error('Error saving doctor profile:', e);
+    }
+  };
+
+  const handleDeleteDoctor = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this doctor from the roster?')) return;
+    const currentDoctors = siteContent.doctors || [];
+    const filtered = currentDoctors.filter((d) => d.id !== id);
+    const updatedContent = { ...siteContent, doctors: filtered };
+
+    try {
+      const res = await fetch('/api/cms/content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedContent),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSiteContent(data.content);
+      }
+    } catch (e) {
+      console.error('Error deleting doctor:', e);
+    }
+  };
+
   // Save Custom Page
   const handleSavePage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -257,7 +334,7 @@ export default function AdminDashboardPage() {
   };
 
   // Handle File Upload
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, targetField?: string) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -272,7 +349,11 @@ export default function AdminDashboardPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setUploadedUrl(data.url);
+        if (targetField === 'doctorPhoto') {
+          setDoctorForm((prev) => ({ ...prev, photoUrl: data.url }));
+        } else {
+          setUploadedUrl(data.url);
+        }
       }
     } catch (err) {
       console.error('Upload error:', err);
@@ -337,7 +418,7 @@ export default function AdminDashboardPage() {
                 OM CLINIC ADMIN PORTAL
               </div>
               <div style={{ fontSize: '11px', color: '#9db3a4', letterSpacing: '0.15em' }}>
-                FULL DYNAMIC CMS &amp; APPOINTMENTS MANAGER
+                FULL DYNAMIC CMS &amp; MULTI-DOCTOR APPOINTMENTS MANAGER
               </div>
             </div>
           </div>
@@ -400,6 +481,27 @@ export default function AdminDashboardPage() {
           >
             <Calendar size={18} />
             Appointments Manager
+          </button>
+
+          <button
+            onClick={() => setActiveTab('doctors')}
+            style={{
+              background: activeTab === 'doctors' ? '#1e5c30' : 'transparent',
+              color: activeTab === 'doctors' ? '#ffffff' : '#4b5850',
+              border: 'none',
+              borderRadius: '12px',
+              padding: '10px 20px',
+              fontWeight: 600,
+              fontSize: '14.5px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            <Stethoscope size={18} />
+            Doctors Roster CMS
           </button>
 
           <button
@@ -764,7 +866,152 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* TAB 2: WEBSITE CONTENT CMS */}
+        {/* TAB 2: DOCTORS ROSTER CMS */}
+        {activeTab === 'doctors' && (
+          <div
+            style={{
+              background: '#ffffff',
+              border: '1px solid #e9e7dc',
+              borderRadius: '20px',
+              padding: '32px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <div>
+                <h2 style={{ fontFamily: 'var(--font-cinzel), serif', fontWeight: 700, fontSize: '22px', color: '#175427', margin: 0 }}>
+                  Doctors Roster CMS
+                </h2>
+                <p style={{ fontSize: '14px', color: '#6d7268', margin: '4px 0 0' }}>
+                  Manage multiple doctors, qualifications, photos, and clinical specialties shown on the clinic portal.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setDoctorForm({
+                    id: '',
+                    name: '',
+                    degree: 'BHMS',
+                    title: 'Senior Homeopathy Physician',
+                    bio: '',
+                    photoUrl: '/assets/logo.png',
+                    specialties: [],
+                    experienceYears: '10+ Years Experience',
+                  });
+                  setSpecialtiesInput('');
+                  setShowDoctorModal(true);
+                }}
+                style={{
+                  background: '#1e5c30',
+                  color: '#ffffff',
+                  border: 'none',
+                  padding: '10px 20px',
+                  borderRadius: '10px',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <Plus size={16} />
+                Add New Doctor
+              </button>
+            </div>
+
+            {/* Doctors Cards Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+              {siteContent.doctors?.map((doc) => (
+                <div
+                  key={doc.id}
+                  style={{
+                    background: '#fbfaf6',
+                    border: '1px solid #e9e7dc',
+                    borderRadius: '16px',
+                    padding: '20px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', gap: '16px', alignItems: 'center', marginBottom: '16px' }}>
+                      <Image
+                        src={doc.photoUrl || '/assets/logo.png'}
+                        alt={doc.name}
+                        width={64}
+                        height={64}
+                        style={{ borderRadius: '50%', objectFit: 'cover', border: '2px solid #2e7d3a' }}
+                      />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '18px', color: '#175427' }}>
+                          {doc.name}
+                        </div>
+                        <div style={{ fontSize: '13px', color: '#7a5b28', fontWeight: 600 }}>
+                          {doc.degree}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#6d7268' }}>{doc.title}</div>
+                      </div>
+                    </div>
+
+                    <p style={{ fontSize: '14px', color: '#4b5850', lineHeight: 1.6, margin: '0 0 14px' }}>
+                      {doc.bio}
+                    </p>
+
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                      {doc.specialties?.map((spec, i) => (
+                        <span key={i} style={{ background: '#eef4ea', color: '#1e5c30', padding: '4px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 600 }}>
+                          {spec}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', borderTop: '1px solid #e9e7dc', paddingTop: '14px' }}>
+                    <button
+                      onClick={() => {
+                        setDoctorForm(doc);
+                        setSpecialtiesInput(doc.specialties?.join(', ') || '');
+                        setShowDoctorModal(true);
+                      }}
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid #d9d6c8',
+                        color: '#4b5850',
+                        padding: '7px 12px',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        fontSize: '13px',
+                      }}
+                    >
+                      <Edit size={14} /> Edit Profile
+                    </button>
+
+                    <button
+                      onClick={() => handleDeleteDoctor(doc.id)}
+                      style={{
+                        background: '#fdf2f2',
+                        color: '#9b1c1c',
+                        border: '1px solid #f8b4b4',
+                        padding: '7px 10px',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: WEBSITE CONTENT CMS */}
         {activeTab === 'cms' && (
           <div
             style={{
@@ -780,7 +1027,7 @@ export default function AdminDashboardPage() {
                   Website Content CMS Editor
                 </h2>
                 <p style={{ fontSize: '14px', color: '#6d7268', margin: '4px 0 0' }}>
-                  Edit landing page sections, hero text, doctor bio, FAQs, and clinic details dynamically.
+                  Edit landing page sections, hero text, FAQs, and clinic details dynamically.
                 </p>
               </div>
 
@@ -832,51 +1079,6 @@ export default function AdminDashboardPage() {
                     rows={3}
                     value={siteContent.heroDescription || ''}
                     onChange={(e) => setSiteContent({ ...siteContent, heroDescription: e.target.value })}
-                    style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
-                  />
-                </label>
-              </div>
-
-              {/* DOCTOR PROFILE SECTION */}
-              <div style={{ border: '1px solid #e9e7dc', borderRadius: '16px', padding: '24px', background: '#fbfaf6' }}>
-                <h3 style={{ fontFamily: 'var(--font-cinzel), serif', fontWeight: 700, fontSize: '18px', color: '#175427', margin: '0 0 16px' }}>
-                  Doctor Profile Section
-                </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    Doctor Name
-                    <input
-                      value={siteContent.doctorName || ''}
-                      onChange={(e) => setSiteContent({ ...siteContent, doctorName: e.target.value })}
-                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
-                    />
-                  </label>
-
-                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    Degree &amp; Qualification
-                    <input
-                      value={siteContent.doctorDegree || ''}
-                      onChange={(e) => setSiteContent({ ...siteContent, doctorDegree: e.target.value })}
-                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
-                    />
-                  </label>
-
-                  <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    Photo Image URL
-                    <input
-                      value={siteContent.doctorPhotoUrl || ''}
-                      onChange={(e) => setSiteContent({ ...siteContent, doctorPhotoUrl: e.target.value })}
-                      style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
-                    />
-                  </label>
-                </div>
-
-                <label style={{ fontSize: '13.5px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '16px' }}>
-                  Doctor Bio
-                  <textarea
-                    rows={4}
-                    value={siteContent.doctorBio || ''}
-                    onChange={(e) => setSiteContent({ ...siteContent, doctorBio: e.target.value })}
                     style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
                   />
                 </label>
@@ -943,7 +1145,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* TAB 3: DYNAMIC CUSTOM PAGES */}
+        {/* TAB 4: DYNAMIC CUSTOM PAGES */}
         {activeTab === 'pages' && (
           <div
             style={{
@@ -1077,7 +1279,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* TAB 4: MEDIA & FIREBASE UPLOADS */}
+        {/* TAB 5: MEDIA & FIREBASE UPLOADS */}
         {activeTab === 'media' && (
           <div
             style={{
@@ -1138,6 +1340,148 @@ export default function AdminDashboardPage() {
           </div>
         )}
       </main>
+
+      {/* Add / Edit Doctor Modal */}
+      {showDoctorModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.5)',
+            zIndex: 60,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            style={{
+              background: '#ffffff',
+              borderRadius: '20px',
+              padding: '28px',
+              maxWidth: '600px',
+              width: '100%',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h3 style={{ fontFamily: 'var(--font-cinzel), serif', fontWeight: 700, fontSize: '20px', color: '#175427', margin: 0 }}>
+                {doctorForm.id ? 'Edit Doctor Profile' : 'Add New Doctor Profile'}
+              </h3>
+              <button onClick={() => setShowDoctorModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveDoctor} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  Doctor Full Name *
+                  <input
+                    required
+                    value={doctorForm.name}
+                    onChange={(e) => setDoctorForm({ ...doctorForm, name: e.target.value })}
+                    placeholder="e.g. Dr. Rajesh Patel"
+                    style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                  />
+                </label>
+
+                <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  Degree / Qualifications *
+                  <input
+                    required
+                    value={doctorForm.degree}
+                    onChange={(e) => setDoctorForm({ ...doctorForm, degree: e.target.value })}
+                    placeholder="e.g. BHMS, MD (Homeopathy)"
+                    style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                  />
+                </label>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  Title / Designation
+                  <input
+                    value={doctorForm.title}
+                    onChange={(e) => setDoctorForm({ ...doctorForm, title: e.target.value })}
+                    placeholder="e.g. Senior Homeopath & Specialist"
+                    style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                  />
+                </label>
+
+                <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  Years of Experience
+                  <input
+                    value={doctorForm.experienceYears}
+                    onChange={(e) => setDoctorForm({ ...doctorForm, experienceYears: e.target.value })}
+                    placeholder="e.g. 12+ Years Experience"
+                    style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                  />
+                </label>
+              </div>
+
+              <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                Doctor Photo (URL or Upload Image)
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    value={doctorForm.photoUrl}
+                    onChange={(e) => setDoctorForm({ ...doctorForm, photoUrl: e.target.value })}
+                    placeholder="/assets/logo.png"
+                    style={{ flex: 1, border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14px' }}
+                  />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleFileUpload(e, 'doctorPhoto')}
+                    style={{ fontSize: '12px', width: '180px' }}
+                  />
+                </div>
+              </label>
+
+              <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                Specialties &amp; Clinical Focus (Comma Separated)
+                <input
+                  value={specialtiesInput}
+                  onChange={(e) => setSpecialtiesInput(e.target.value)}
+                  placeholder="Skin & Allergy, PCOS, Pediatric Care"
+                  style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                />
+              </label>
+
+              <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                Doctor Biography
+                <textarea
+                  rows={4}
+                  required
+                  value={doctorForm.bio}
+                  onChange={(e) => setDoctorForm({ ...doctorForm, bio: e.target.value })}
+                  placeholder="Doctor biography, experience details..."
+                  style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px' }}
+                />
+              </label>
+
+              <button
+                type="submit"
+                style={{
+                  background: '#1e5c30',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '13px',
+                  fontWeight: 600,
+                  fontSize: '15px',
+                  cursor: 'pointer',
+                  marginTop: '6px',
+                }}
+              >
+                Save Doctor Profile
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Add / Edit Custom Page Modal */}
       {showPageModal && (
@@ -1211,13 +1555,13 @@ export default function AdminDashboardPage() {
               </label>
 
               <label style={{ fontSize: '13px', color: '#6d7268', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                Page Content
+                Page Content (Markdown Enabled: # Header, **Bold**, - Bullets)
                 <textarea
                   rows={10}
                   required
                   value={pageForm.content}
                   onChange={(e) => setPageForm({ ...pageForm, content: e.target.value })}
-                  placeholder="Type your page content here..."
+                  placeholder="Type markdown content here..."
                   style={{ border: '1.5px solid #d9d6c8', borderRadius: '8px', padding: '10px 12px', fontSize: '14.5px', fontFamily: 'monospace' }}
                 />
               </label>

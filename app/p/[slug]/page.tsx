@@ -5,6 +5,8 @@ import WhatsAppFloat from '@/components/WhatsAppFloat';
 import { getCustomPageBySlug } from '@/lib/cms';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface Props {
   params: {
@@ -77,7 +79,7 @@ export default async function DynamicCustomPage({ params }: Props) {
           </div>
         </section>
 
-        {/* Dynamic Body Content */}
+        {/* Dynamic Rich Markdown Body Content */}
         <section
           style={{
             maxWidth: '900px',
@@ -86,19 +88,19 @@ export default async function DynamicCustomPage({ params }: Props) {
           }}
         >
           <div
+            className="markdown-content"
             style={{
               background: '#ffffff',
               border: '1px solid #e9e7dc',
               borderRadius: '20px',
               padding: '40px',
               boxShadow: '0 8px 30px rgba(23,84,39,0.05)',
-              fontSize: '16px',
-              lineHeight: 1.8,
-              color: '#4b5850',
-              whiteSpace: 'pre-wrap',
+              fontSize: '16.5px',
+              lineHeight: 1.75,
+              color: '#38453e',
             }}
           >
-            {page.content}
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{page.content}</ReactMarkdown>
           </div>
         </section>
       </main>

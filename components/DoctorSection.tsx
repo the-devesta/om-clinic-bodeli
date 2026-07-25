@@ -2,31 +2,19 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { DoctorItem, DEFAULT_DOCTORS } from '@/lib/types';
 
 interface DoctorProps {
   content?: {
+    doctors?: DoctorItem[];
     doctorTitle?: string;
-    doctorName?: string;
-    doctorDegree?: string;
-    doctorBio?: string;
-    doctorPhotoUrl?: string;
-    doctorSpecialties?: string[];
   };
 }
 
 export default function DoctorSection({ content }: DoctorProps) {
-  const title = content?.doctorTitle || 'Your doctor';
-  const name = content?.doctorName || 'Dr. [Name]';
-  const degree = content?.doctorDegree || 'BHMS';
-  const bio =
-    content?.doctorBio ||
-    'Experienced homeopathy physician practicing in Bodeli, offering constitutional treatment for chronic conditions, skin allergies, respiratory concerns, women’s and child care. Every treatment is tailored to the individual’s unique physical and emotional health.';
-  const photoUrl = content?.doctorPhotoUrl || '/assets/logo.png';
-  const specialties = content?.doctorSpecialties || [
-    'Chronic conditions',
-    'Skin & allergy',
-    'Child care',
-  ];
+  const doctorsList = content?.doctors && content.doctors.length > 0 ? content.doctors : DEFAULT_DOCTORS;
+  const sectionTitle = content?.doctorTitle || 'Meet Our Doctors';
 
   return (
     <section
@@ -35,84 +23,11 @@ export default function DoctorSection({ content }: DoctorProps) {
         background: '#ffffff',
         borderTop: '1px solid #e9e7dc',
         borderBottom: '1px solid #e9e7dc',
+        padding: '60px 20px',
       }}
     >
-      <div
-        style={{
-          maxWidth: '1280px',
-          margin: '0 auto',
-          padding: '56px 20px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: '40px',
-          alignItems: 'center',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <div
-            style={{
-              width: 'min(360px, 80vw)',
-              height: '400px',
-              borderRadius: '18px',
-              background: '#f6f5ef',
-              border: '1px solid #e9e7dc',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '24px',
-              boxShadow: '0 12px 30px rgba(23,84,39,0.08)',
-              position: 'relative',
-              overflow: 'hidden',
-            }}
-          >
-            <div
-              style={{
-                width: '140px',
-                height: '140px',
-                borderRadius: '50%',
-                background: '#eef4ea',
-                border: '2px solid #2e7d3a',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: '20px',
-                overflow: 'hidden',
-              }}
-            >
-              <Image
-                src={photoUrl}
-                alt="OM Clinic Doctor"
-                width={140}
-                height={140}
-                style={{ objectFit: 'cover' }}
-              />
-            </div>
-            <div
-              style={{
-                fontFamily: 'var(--font-cinzel), serif',
-                fontWeight: 700,
-                fontSize: '20px',
-                color: '#175427',
-                marginBottom: '4px',
-              }}
-            >
-              OM CLINIC
-            </div>
-            <div
-              style={{
-                fontSize: '13px',
-                color: '#7a5b28',
-                letterSpacing: '0.15em',
-                fontWeight: 600,
-              }}
-            >
-              {degree}
-            </div>
-          </div>
-        </div>
-
-        <div>
+      <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <div
             style={{
               fontSize: '12.5px',
@@ -120,59 +35,162 @@ export default function DoctorSection({ content }: DoctorProps) {
               color: '#7a5b28',
               textTransform: 'uppercase',
               fontWeight: 600,
+              marginBottom: '6px',
             }}
           >
-            {title}
+            {sectionTitle}
           </div>
-
           <h2
             style={{
               fontFamily: 'var(--font-cinzel), serif',
               fontWeight: 700,
-              fontSize: 'clamp(24px, 3vw, 32px)',
+              fontSize: 'clamp(26px, 3.5vw, 36px)',
               color: '#175427',
-              margin: '12px 0 14px',
+              margin: 0,
             }}
           >
-            {name}, {degree}
+            Expert Homeopathy Physicians &amp; Specialists
           </h2>
+        </div>
 
-          <p
-            style={{
-              fontSize: '16px',
-              lineHeight: 1.7,
-              color: '#4b5850',
-              margin: '0 0 18px',
-              maxWidth: '520px',
-            }}
-          >
-            {bio}
-          </p>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: '30px',
+          }}
+        >
+          {doctorsList.map((doc) => (
+            <div
+              key={doc.id}
+              style={{
+                background: '#fbfaf6',
+                border: '1px solid #e9e7dc',
+                borderRadius: '20px',
+                padding: '28px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                boxShadow: '0 10px 24px rgba(23,84,39,0.05)',
+                transition: 'transform 0.2s ease',
+              }}
+            >
+              <div>
+                <div style={{ display: 'flex', gap: '20px', alignItems: 'center', marginBottom: '20px' }}>
+                  <div
+                    style={{
+                      width: '90px',
+                      height: '90px',
+                      borderRadius: '50%',
+                      background: '#ffffff',
+                      border: '2px solid #2e7d3a',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                      position: 'relative',
+                    }}
+                  >
+                    <Image
+                      src={doc.photoUrl || '/assets/logo.png'}
+                      alt={doc.name}
+                      width={90}
+                      height={90}
+                      style={{ objectFit: 'cover', width: '100%', height: '100%' }}
+                    />
+                  </div>
 
-          <div
-            style={{
-              display: 'flex',
-              gap: '12px',
-              flexWrap: 'wrap',
-              fontSize: '14px',
-              color: '#1e5c30',
-              fontWeight: 500,
-            }}
-          >
-            {specialties.map((spec, i) => (
-              <span
-                key={i}
-                style={{
-                  background: '#eef4ea',
-                  padding: '9px 16px',
-                  borderRadius: '999px',
-                  fontWeight: 600,
-                }}
-              >
-                {spec}
-              </span>
-            ))}
-          </div>
+                  <div>
+                    <h3
+                      style={{
+                        fontFamily: 'var(--font-cinzel), serif',
+                        fontWeight: 700,
+                        fontSize: '20px',
+                        color: '#175427',
+                        margin: '0 0 4px',
+                      }}
+                    >
+                      {doc.name}
+                    </h3>
+                    <div style={{ fontSize: '13.5px', color: '#7a5b28', fontWeight: 600 }}>
+                      {doc.degree}
+                    </div>
+                    {doc.experienceYears && (
+                      <div style={{ fontSize: '12px', color: '#6d7268', marginTop: '2px' }}>
+                        {doc.experienceYears}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    letterSpacing: '0.1em',
+                    color: '#2e7d3a',
+                    textTransform: 'uppercase',
+                    marginBottom: '10px',
+                  }}
+                >
+                  {doc.title}
+                </div>
+
+                <p
+                  style={{
+                    fontSize: '14.5px',
+                    lineHeight: 1.65,
+                    color: '#4b5850',
+                    margin: '0 0 20px',
+                  }}
+                >
+                  {doc.bio}
+                </p>
+              </div>
+
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '8px',
+                    flexWrap: 'wrap',
+                    marginBottom: '20px',
+                  }}
+                >
+                  {doc.specialties?.map((spec, idx) => (
+                    <span
+                      key={idx}
+                      style={{
+                        background: '#eef4ea',
+                        color: '#1e5c30',
+                        padding: '6px 12px',
+                        borderRadius: '999px',
+                        fontSize: '12.5px',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {spec}
+                    </span>
+                  ))}
+                </div>
+
+                <Link
+                  href="/book"
+                  style={{
+                    display: 'block',
+                    textAlign: 'center',
+                    background: '#1e5c30',
+                    color: '#ffffff',
+                    padding: '12px',
+                    borderRadius: '12px',
+                    fontWeight: 600,
+                    fontSize: '14.5px',
+                    boxShadow: '0 4px 12px rgba(23,84,39,0.2)',
+                  }}
+                >
+                  Book Consultation with {doc.name.split(' ')[0] || 'Doctor'}
+                </Link>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

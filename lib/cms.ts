@@ -1,75 +1,14 @@
 import fs from 'fs';
 import path from 'path';
-
-export interface FAQItem {
-  id: string;
-  q: string;
-  a: string;
-}
-
-export interface TestimonialItem {
-  id: string;
-  name: string;
-  text: string;
-  rating: number;
-}
-
-export interface ConditionItem {
-  id: string;
-  title: string;
-  desc: string;
-  link: string;
-}
-
-export interface SiteContent {
-  // Hero Section
-  heroSubtitle: string;
-  heroHeadline: string;
-  heroHeadlineHighlight: string;
-  heroDescription: string;
-  heroPrimaryCtaText: string;
-  heroSecondaryCtaText: string;
-  heroLogoUrl: string;
-
-  // Stats Section
-  stats: Array<{ label: string; val: string }>;
-
-  // How It Works Steps
-  steps: Array<{ num: string; title: string; desc: string }>;
-
-  // Doctor Section
-  doctorTitle: string;
-  doctorName: string;
-  doctorDegree: string;
-  doctorBio: string;
-  doctorPhotoUrl: string;
-  doctorSpecialties: string[];
-
-  // Top Conditions
-  topConditions: ConditionItem[];
-
-  // Testimonials
-  testimonials: TestimonialItem[];
-
-  // FAQs
-  faqs: FAQItem[];
-
-  // Visit Info
-  clinicAddress: string;
-  clinicTimings: string;
-  phoneWhatsapp: string;
-  googleMapsUrl: string;
-}
-
-export interface CustomPage {
-  slug: string;
-  title: string;
-  metaDescription: string;
-  content: string; // Markdown or HTML content
-  published: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+import {
+  FAQItem,
+  TestimonialItem,
+  ConditionItem,
+  DoctorItem,
+  SiteContent,
+  CustomPage,
+  DEFAULT_DOCTORS,
+} from './types';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const SITE_CONTENT_FILE = path.join(DATA_DIR, 'site_content.json');
@@ -99,11 +38,13 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     { num: '4', title: 'Get confirmed', desc: 'on WhatsApp instantly' },
   ],
 
+  doctors: DEFAULT_DOCTORS,
+
   doctorTitle: 'Your doctor',
   doctorName: 'Dr. [Name]',
   doctorDegree: 'BHMS · Senior Homeopath',
   doctorBio:
-    'Experienced homeopathy physician practicing in Bodeli, offering constitutional treatment for chronic conditions, skin allergies, respiratory concerns, women’s and child care. Every treatment is tailored to the individual’s unique physical and emotional health.',
+    'Experienced homeopathy physician practicing in Bodeli, offering constitutional treatment for chronic conditions, skin allergies, respiratory concerns, women’s and child care.',
   doctorPhotoUrl: '/assets/logo.png',
   doctorSpecialties: ['Chronic conditions', 'Skin & allergy', 'Child care'],
 
@@ -214,7 +155,6 @@ Need to reschedule? Contact us on WhatsApp up to 2 hours before your slot.
   },
 ];
 
-// In-memory fallback caches for serverless deployments
 let memorySiteContent: SiteContent = { ...DEFAULT_SITE_CONTENT };
 let memoryCustomPages: CustomPage[] = [...INITIAL_CUSTOM_PAGES];
 
@@ -230,7 +170,7 @@ function ensureCmsFiles() {
       fs.writeFileSync(CUSTOM_PAGES_FILE, JSON.stringify(INITIAL_CUSTOM_PAGES, null, 2), 'utf-8');
     }
   } catch (e) {
-    // Graceful fallback for read-only serverless filesystem on Vercel
+    // Graceful fallback for read-only serverless filesystem
   }
 }
 
@@ -240,7 +180,11 @@ export function getSiteContent(): SiteContent {
     if (fs.existsSync(SITE_CONTENT_FILE)) {
       const raw = fs.readFileSync(SITE_CONTENT_FILE, 'utf-8');
       const parsed = JSON.parse(raw);
-      memorySiteContent = { ...DEFAULT_SITE_CONTENT, ...parsed };
+      memorySiteContent = {
+        ...DEFAULT_SITE_CONTENT,
+        ...parsed,
+        doctors: parsed.doctors || DEFAULT_DOCTORS,
+      };
     }
   } catch (e) {
     // Return memory fallback if file system is read-only
