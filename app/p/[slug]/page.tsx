@@ -13,7 +13,8 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const page = getCustomPageBySlug(params.slug);
+  const resolvedParams = await Promise.resolve(params);
+  const page = getCustomPageBySlug(resolvedParams.slug);
   if (!page) {
     return {
       title: 'Page Not Found — OM Clinic Bodeli',
@@ -29,8 +30,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function DynamicCustomPage({ params }: Props) {
-  const page = getCustomPageBySlug(params.slug);
+export default async function DynamicCustomPage({ params }: Props) {
+  const resolvedParams = await Promise.resolve(params);
+  const page = getCustomPageBySlug(resolvedParams.slug);
 
   if (!page || !page.published) {
     notFound();
